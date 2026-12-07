@@ -1,0 +1,161 @@
+<?php
+declare(strict_types=1);
+
+use App\Core\Config;
+use App\Core\HttpException;
+use App\Core\Settings;
+use App\Core\View;
+
+/** Экранирование для HTML. */
+function e(mixed $value): string
+{
+    return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
+function base_url(string $path = '/'): string
+{
+    return rtrim((string) Config::get('base_url', ''), '/') . '/' . ltrim($path, '/');
+}
+
+/** Ссылка на статический файл с версией по времени изменения (сброс кэша после выкладки). */
+function asset(string $path): string
+{
+    $path = '/assets/' . ltrim($path, '/');
+    $file = PUB . $path;
+    return is_file($file) ? $path . '?v=' . filemtime($file) : $path;
+}
+
+/** Иконка из SVG-спрайта (Lucide + соцсети). */
+function icon(string $name, string $class = '', string $label = ''): string
+{
+    $aria = $label !== '' ? 'role="img" aria-label="' . e($label) . '"' : 'aria-hidden="true"';
+    return '<svg class="icon ' . e($class) . '" ' . $aria . '><use href="' . e(asset('icons/sprite.svg')) . '#' . e($name) . '"></use></svg>';
+}
+
+function setting(string $key, string $default = ''): string
+{
+    return Settings::get($key, $default);
+}
+
+function partial(string $name, array $data = []): string
+{
+    return View::partial($name, $data);
+}
+
+function redirect(string $url, int $code = 302): never
+{
+    header('Location: ' . $url, true, $code);
+    exit;
+}
+
+function abort(int $status): never
+{
+    throw new HttpException($status);
+}
+
+/** tel:-ссылка из телефона в любом формате: «8 (8352) 24-24-30» → tel:+78352242430 */
+function phone_href(string $phone): string
+{
+    $digits = preg_replace('/\D+/', '', $phone);
+    if (strlen($digits) === 11 && $digits[0] === '8') {
+        $digits = '7' . substr($digits, 1);
+    }
+    return 'tel:+' . $digits;
+}
+
+function csrf_token(): string
+{
+    if (session_status() !== PHP_SESSION_ACTIVE) {
+        session_start();
+    }
+    if (empty($_SESSION['_csrf'])) {
+        $_SESSION['_csrf'] = bin2hex(random_bytes(32));
+    }
+    return $_SESSION['_csrf'];
+}
+
+function csrf_field(): string
+{
+    return '<input type="hidden" name="_csrf" value="' . e(csrf_token()) . '">';
+}
+
+/** Русские формы слова: plural(5, 'арендатор', 'арендатора', 'арендаторов') */
+function plural(int $n, string $one, string $few, string $many): string
+{
+    $n10 = $n % 10;
+    $n100 = $n % 100;
+    if ($n10 === 1 && $n100 !== 11) {
+        return $one;
+    }
+    if ($n10 >= 2 && $n10 <= 4 && ($n100 < 10 || $n100 >= 20)) {
+        return $few;
+    }
+    return $many;
+}
+
+const RU_MONTHS_GEN = ['', 'января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+
+/** «12 декабря» или «12 декабря 2026» */
+function ru_date(string $date, bool $withYear = false): string
+{
+    $ts = strtotime($date);
+    if ($ts === false) {
+        return '';
+    }
+    $s = (int) date('j', $ts) . ' ' . RU_MONTHS_GEN[(int) date('n', $ts)];
+    return $withYear ? $s . ' ' . date('Y', $ts) : $s;
+}
+
+/** Диапазон дат как на макетах: «10–30 ноября», «13 ноября – 2 декабря», «до 31 декабря». */
+function ru_date_range(?string $from, string $to): string
+{
+    if (!$from) {
+        return 'до ' . ru_date($to);
+    }
+    $f = strtotime($from);
+    $t = strtotime($to);
+    if (date('Y-m', $f) === date('Y-m', $t)) {
+        return date('j', $f) . '–' . ru_date($to);
+    }
+    return ru_date($from) . ' – ' . ru_date($to);
+}
+
+/**
+ * Адаптивная картинка WebP: ожидает файлы {base}-640.webp, {base}-1280.webp, {base}-1920.webp
+ * (их создаёт конвертер при сборке и при загрузке в админке).
+ * $base — путь без суффикса и расширения, например /assets/img/kids-playground
+ */
+function picture(string $base, string $alt, string $sizes = '100vw', array $attrs = []): string
+{
+    $srcset = [];
+    foreach ([640, 1280, 1920] as $w) {
+        if (is_file(PUB . $base . '-' . $w . '.webp')) {
+            $srcset[] = e($base . '-' . $w . '.webp') . ' ' . $w . 'w';
+        }
+    }
+    $src = $srcset ? $base . '-1280.webp' : $base;
+    if ($srcset && !is_file(PUB . $base . '-1280.webp')) {
+        $src = explode(' ', $srcset[0])[0];
+    }
+    $lazy = ($attrs['loading'] ?? 'lazy') === 'eager' ? '' : ' loading="lazy" decoding="async"';
+    unset($attrs['loading']);
+    $extra = '';
+    foreach ($attrs as $k => $v) {
+        $extra .= ' ' . $k . '="' . e($v) . '"';
+    }
+    return '<img src="' . e($src) . '"'
+        . ($srcset ? ' srcset="' . implode(', ', $srcset) . '" sizes="' . e($sizes) . '"' : '')
+        . ' alt="' . e($alt) . '"' . $lazy . $extra . '>';
+}
+
+function current_path(): string
+{
+    return parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+}
+
+/** Активный пункт меню: точное совпадение или вложенная страница раздела. */
+function is_active(string $href): bool
+{
+    $path = current_path();
+    return $href === '/' ? $path === '/' : str_starts_with($path, $href);
+}

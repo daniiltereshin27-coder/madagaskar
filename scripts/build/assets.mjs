@@ -1,0 +1,141 @@
+// Сборка статики: шрифты, SVG-спрайт иконок, картинки WebP (640/1280/1920), видео MP4 + WebM + постер.
+// Запуск из корня проекта: npm run build:assets   (нужны devDependencies из package.json)
+// Исходники (src/, seed/) скачиваются scripts/download-assets.sh и в репозиторий не входят.
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import sharp from 'sharp';
+
+const require = createRequire(import.meta.url);
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const PUB = path.join(ROOT, 'public');
+const only = process.argv[2]; // fonts | icons | images | video — собрать только часть
+
+const mkdir = (d) => fs.mkdirSync(d, { recursive: true });
+const log = (...a) => console.log('•', ...a);
+
+// ---------- Шрифты: Manrope 700/800, Inter 400/500/600; кириллица + латиница ----------
+function fonts() {
+  const out = path.join(PUB, 'assets/fonts');
+  mkdir(out);
+  const sets = { manrope: [700, 800], inter: [400, 500, 600] };
+  for (const [family, weights] of Object.entries(sets)) {
+    const dir = path.join(ROOT, 'node_modules/@fontsource', family, 'files');
+    for (const w of weights) {
+      for (const subset of ['cyrillic', 'latin']) {
+        const name = `${family}-${subset}-${w}-normal.woff2`;
+        fs.copyFileSync(path.join(dir, name), path.join(out, `${family}-${subset}-${w}.woff2`));
+      }
+    }
+  }
+  log('шрифты →', path.relative(ROOT, out));
+}
+
+// ---------- SVG-спрайт: иконки Lucide + знаки соцсетей ----------
+const LUCIDE = [
+  'search', 'clock', 'map', 'map-pin', 'map-pinned', 'phone', 'mail', 'menu', 'x', 'check',
+  'arrow-right', 'arrow-left', 'arrow-up-right', 'chevron-down', 'chevron-left', 'chevron-right',
+  'shopping-bag', 'utensils', 'gamepad-2', 'clapperboard', 'baby', 'percent', 'square-parking',
+  'calendar', 'calendar-days', 'sliders-horizontal', 'wifi', 'banknote', 'gift', 'luggage',
+  'users', 'shield-check', 'store', 'link', 'user', 'send', 'navigation', 'play', 'pause',
+  'car', 'sparkles', 'star', 'ticket', 'building-2', 'layers', 'trees', 'image', 'upload',
+  'receipt', 'film', 'heart', 'info', 'external-link', 'message-circle', 'party-popper',
+  'tent', 'toy-brick', 'shirt', 'ferris-wheel', 'scan-search', 'house',
+];
+
+// Знаки соцсетей (в Lucide брендов нет). Рисуются заливкой currentColor.
+const BRANDS = {
+  vk: '<path fill="currentColor" stroke="none" d="M12.9 17.5c-5.7 0-9-3.9-9.1-10.4h2.9c.1 4.8 2.2 6.8 3.8 7.2V7.1h2.7v4.1c1.6-.2 3.3-2 3.9-4.1h2.7c-.4 2.5-2.3 4.3-3.6 5.1 1.3.6 3.4 2.2 4.2 5.3h-3c-.6-2-2.2-3.5-4.2-3.7v3.7h-.3z"/>',
+  telegram: '<path fill="currentColor" stroke="none" d="M20.7 4.2 2.9 11.1c-1.2.5-1.2 1.2-.2 1.5l4.6 1.4 1.8 5.4c.2.6.1.8.7.8.5 0 .7-.2 1-.5l2.2-2.1 4.6 3.4c.8.5 1.4.2 1.6-.8l3-14.2c.3-1.2-.5-1.8-1.5-1.4zM8.4 13.8l9.9-6.2c.5-.3.9-.1.5.2l-8.2 7.4-.3 3.4-1.9-4.8z"/>',
+  dzen: '<path fill="currentColor" stroke="none" d="M12 2c-.1 5.2-1 7.6-2.9 8.4C7.8 11 5.9 11.9 2 12c3.9.1 5.8 1 7.1 1.6 1.9.8 2.8 3.2 2.9 8.4.1-5.2 1-7.6 2.9-8.4 1.3-.6 3.2-1.5 7.1-1.6-3.9-.1-5.8-1-7.1-1.6C13 9.6 12.1 7.2 12 2z"/>',
+  butterfly: '<path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" d="M12 7.5C10.6 4.3 7.4 2.2 4.6 2.6 2.4 2.9 2.4 6.4 4.1 9c1.1 1.6 3 2.4 5 2.3-2 .6-3.6 2.4-3.2 4.6.4 2.3 3.2 2.6 4.7.4.6-.9 1.1-2 1.4-3.2.3 1.2.8 2.3 1.4 3.2 1.5 2.2 4.3 1.9 4.7-.4.4-2.2-1.2-4-3.2-4.6 2 .1 3.9-.7 5-2.3 1.7-2.6 1.7-6.1-.5-6.4C16.6 2.2 13.4 4.3 12 7.5z"/>',
+};
+
+function icons() {
+  const dir = path.join(ROOT, 'node_modules/lucide-static/icons');
+  const symbols = [];
+  for (const name of LUCIDE) {
+    const file = path.join(dir, `${name}.svg`);
+    if (!fs.existsSync(file)) {
+      console.warn('  нет иконки Lucide:', name);
+      continue;
+    }
+    const svg = fs.readFileSync(file, 'utf8');
+    const inner = svg.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '').replace(/<!--[\s\S]*?-->/g, '').trim();
+    symbols.push(`<symbol id="${name}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">${inner}</symbol>`);
+  }
+  for (const [name, inner] of Object.entries(BRANDS)) {
+    symbols.push(`<symbol id="${name}" viewBox="0 0 24 24">${inner}</symbol>`);
+  }
+  const sprite = `<svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">\n${symbols.join('\n')}\n</svg>\n`;
+  mkdir(path.join(PUB, 'assets/icons'));
+  fs.writeFileSync(path.join(PUB, 'assets/icons/sprite.svg'), sprite);
+  log(`спрайт: ${symbols.length} иконок`);
+}
+
+// ---------- Картинки: WebP q80, ширины 640/1280/1920 (без увеличения) ----------
+const WIDTHS = [640, 1280, 1920];
+
+async function toWebp(src, outBase) {
+  const meta = await sharp(src).metadata();
+  for (const w of WIDTHS) {
+    const width = Math.min(w, meta.width);
+    await sharp(src).resize({ width, withoutEnlargement: true }).webp({ quality: 80 }).toFile(`${outBase}-${w}.webp`);
+  }
+}
+
+async function images() {
+  const jobs = [
+    // [исходник, папка назначения]
+    ...['hero-poster', 'kids-playground', 'kids-trampoline', 'kids-stores', 'kids-mother-room', 'video-greeting']
+      .map((n) => [`src/img/${n}.png`, 'public/assets/img']),
+    // демо-баннеры — как будто загружены через админку
+    ...['banner-winter', 'banner-sale', 'banner-family'].map((n) => [`seed/banners/${n}.png`, 'public/uploads/banners']),
+  ];
+  for (const [src, outDir] of jobs) {
+    const abs = path.join(ROOT, src);
+    if (!fs.existsSync(abs)) {
+      console.warn('  нет исходника (запустите scripts/download-assets.sh):', src);
+      continue;
+    }
+    mkdir(path.join(ROOT, outDir));
+    await toWebp(abs, path.join(ROOT, outDir, path.basename(src, '.png')));
+    log('webp:', src);
+  }
+  // Картинка для соцсетей по умолчанию (OG 1200×630)
+  const hero = path.join(ROOT, 'src/img/hero-poster.png');
+  if (fs.existsSync(hero)) {
+    await sharp(hero).resize(1200, 630, { fit: 'cover' }).jpeg({ quality: 82, mozjpeg: true })
+      .toFile(path.join(PUB, 'assets/img/og-default.jpg'));
+    log('og-default.jpg');
+  }
+}
+
+// ---------- Видео первого экрана: H.264 (MP4) + VP9 (WebM), без звука, ≤ 4 МБ ----------
+function video() {
+  const ffmpeg = require('ffmpeg-static');
+  const src = path.join(ROOT, 'src/video/hero-butterfly.mp4');
+  if (!fs.existsSync(src)) {
+    console.warn('  нет исходника видео: src/video/hero-butterfly.mp4');
+    return;
+  }
+  const out = path.join(PUB, 'assets/video');
+  mkdir(out);
+  const scale = 'scale=1600:-2:flags=lanczos,format=yuv420p';
+  const run = (args) => execFileSync(ffmpeg, ['-y', '-hide_banner', '-loglevel', 'error', ...args], { stdio: 'inherit' });
+  run(['-i', src, '-an', '-vf', scale, '-c:v', 'libx264', '-profile:v', 'high', '-preset', 'slow', '-crf', '26',
+    '-movflags', '+faststart', path.join(out, 'hero-butterfly.mp4')]);
+  run(['-i', src, '-an', '-vf', scale, '-c:v', 'libvpx-vp9', '-b:v', '0', '-crf', '38', '-row-mt', '1',
+    '-deadline', 'good', '-cpu-used', '2', path.join(out, 'hero-butterfly.webm')]);
+  for (const f of ['hero-butterfly.mp4', 'hero-butterfly.webm']) {
+    log(`видео ${f}: ${(fs.statSync(path.join(out, f)).size / 1048576).toFixed(2)} МБ`);
+  }
+}
+
+const tasks = { fonts, icons, images, video };
+for (const [name, fn] of Object.entries(tasks)) {
+  if (!only || only === name) await fn();
+}
+console.log('Готово.');

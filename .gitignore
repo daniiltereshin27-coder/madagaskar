@@ -1,0 +1,34 @@
+# Локальные настройки и секреты
+/config/config.php
+
+# Исходники материалов (скачиваются scripts/download-assets.sh)
+/mockups/
+/src/
+/seed/
+
+# Сборка
+/node_modules/
+
+# Данные среды
+/storage/cache/*
+/storage/logs/*
+/storage/*.sqlite
+!/storage/cache/.gitkeep
+!/storage/logs/.gitkeep
+
+# Загрузки из админки (кроме демо-баннеров)
+/public/uploads/*
+!/public/uploads/.gitkeep
+!/public/uploads/.htaccess
+!/public/uploads/banners/
+
+.DS_Store
+Thumbs.db
+
+# Материалы заказа (ТЗ, промпт, список исходников с внешними ссылками) — вне репозитория
+/PROMPT.md
+/assets.tsv
+/concept-approved.png
+/Т*.md
+/*-разработка.md
+/╨в╨Ч-╤А╨░╨╖╤А╨░╨▒╨╛╤В╨║╨░.md
