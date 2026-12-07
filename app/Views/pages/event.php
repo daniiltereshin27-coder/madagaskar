@@ -10,7 +10,7 @@ $ev = $event;
 <div class="container page-head">
     <?= partial('partials/breadcrumbs', ['items' => $meta['breadcrumbs']]) ?>
     <div class="page-head__row page-head__row--top">
-        <h1><?= e($meta['h1']) ?></h1>
+        <h1><?= typo($meta['h1']) ?></h1>
         <span class="chip chip--static chip--soft chip--lg"><?= icon('calendar-days') ?><?= e(ru_date($ev['starts_at'], $isPast)) ?></span>
     </div>
     <div class="chips-row">

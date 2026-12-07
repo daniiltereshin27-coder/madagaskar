@@ -16,7 +16,7 @@ $past = $past ?? false;
         <?php endif; ?>
     </div>
     <div class="card__body">
-        <h3 class="card__title"><a class="card__link" href="<?= e(Event::url($ev)) ?>"><?= e($ev['title']) ?></a></h3>
+        <h3 class="card__title"><a class="card__link" href="<?= e(Event::url($ev)) ?>"><?= typo($ev['title']) ?></a></h3>
         <p class="card__meta card__meta--date"><?= icon('calendar-days') ?><?= e($past ? ru_date($ev['starts_at'], true) : Event::when($ev)) ?></p>
     </div>
 </article>

@@ -6,7 +6,8 @@ $phones = array_values(array_filter([setting('phone_main'), setting('phone_secon
     <div class="container">
         <section class="subscribe" aria-labelledby="subscribe-title">
             <picture class="subscribe__art" aria-hidden="true">
-                <img src="/assets/img/butterfly-640.webp" alt="" width="640" height="572" loading="lazy" decoding="async">
+                <source media="(max-width: 1199px)" srcset="/assets/img/subscribe-butterfly-m.webp">
+                <img src="/assets/img/subscribe-butterfly.webp" alt="" width="691" height="373" loading="lazy" decoding="async">
             </picture>
             <h2 class="subscribe__title" id="subscribe-title">Подписаться<br> на рассылку новостей</h2>
             <form class="subscribe__form" action="/forms/subscribe/" method="post" data-form="subscribe" data-goal="form_subscribe" novalidate>

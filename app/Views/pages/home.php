@@ -20,7 +20,7 @@ $quick = [
 $floorTones = ['1' => 'peach', '2' => 'mint', '3' => 'lavender', '4' => 'sky'];
 $slideCount = 1 + count($slides);
 ?>
-<h1 class="visually-hidden"><?= e($meta['h1']) ?></h1>
+<h1 class="visually-hidden"><?= typo($meta['h1']) ?></h1>
 
 <!-- 1. Первый экран -->
 <section class="container hero-wrap" aria-label="Главное">
@@ -31,9 +31,9 @@ $slideCount = 1 + count($slides);
                 <video class="hero__media hero__video" muted loop playsinline preload="none" aria-hidden="true"
                        data-src-webm="<?= e(setting('hero_video_webm')) ?>" data-src-mp4="<?= e(setting('hero_video_mp4')) ?>"></video>
                 <div class="hero__content">
-                    <p class="hero__title"><?= e(setting('hero_title')) ?></p>
+                    <p class="hero__title"><?= typo(setting('hero_title')) ?></p>
                     <?php if (setting('hero_subtitle') !== ''): ?>
-                        <p class="hero__subtitle"><?= e(setting('hero_subtitle')) ?></p>
+                        <p class="hero__subtitle"><?= typo(setting('hero_subtitle')) ?></p>
                     <?php endif; ?>
                     <?php if (setting('hero_button') !== ''): ?>
                         <a class="btn btn--lg" href="<?= e(setting('hero_link')) ?>"><?= e(setting('hero_button')) ?></a>
@@ -102,8 +102,11 @@ $slideCount = 1 + count($slides);
                 </li>
             <?php endforeach; ?>
         </ul>
-        <button type="button" class="carousel__arrow carousel__arrow--prev icon-btn" data-carousel-prev aria-label="Назад"><?= icon('chevron-left') ?></button>
-        <button type="button" class="carousel__arrow carousel__arrow--next icon-btn" data-carousel-next aria-label="Вперёд"><?= icon('chevron-right') ?></button>
+        <div class="carousel__bar">
+            <span class="carousel__progress" aria-hidden="true"><span data-carousel-thumb></span></span>
+            <button type="button" class="carousel__arrow icon-btn" data-carousel-prev aria-label="Назад"><?= icon('chevron-left') ?></button>
+            <button type="button" class="carousel__arrow icon-btn" data-carousel-next aria-label="Вперёд"><?= icon('chevron-right') ?></button>
+        </div>
     </div>
 </section>
 <?php endif; ?>
@@ -155,9 +158,9 @@ $slideCount = 1 + count($slides);
                 <span class="icon-circle perk__icon tone-<?= e($s['tone']) ?>"><?= icon($s['icon'] ?: 'sparkles') ?></span>
                 <div>
                     <h3 class="perk__title">
-                        <?php if ($s['link'] !== ''): ?><a class="card__link" href="<?= e($s['link']) ?>"><?= e($s['title']) ?></a><?php else: ?><?= e($s['title']) ?><?php endif; ?>
+                        <?php if ($s['link'] !== ''): ?><a class="card__link" href="<?= e($s['link']) ?>"><?= typo($s['title']) ?></a><?php else: ?><?= typo($s['title']) ?><?php endif; ?>
                     </h3>
-                    <?php if ($s['text'] !== ''): ?><p class="perk__text"><?= e($s['text']) ?></p><?php endif; ?>
+                    <?php if ($s['text'] !== ''): ?><p class="perk__text"><?= typo($s['text']) ?></p><?php endif; ?>
                 </div>
             </li>
         <?php endforeach; ?>
@@ -180,9 +183,9 @@ $slideCount = 1 + count($slides);
                     <div class="card__media"><?= $k['image'] ? picture($k['image'], $k['title'], '(min-width: 1024px) 420px, (min-width: 768px) 50vw, 100vw') : '' ?></div>
                     <div class="kids-card__body">
                         <h3 class="kids-card__title">
-                            <?php if ($k['link'] !== ''): ?><a class="card__link" href="<?= e($k['link']) ?>"><?= e($k['title']) ?></a><?php else: ?><?= e($k['title']) ?><?php endif; ?>
+                            <?php if ($k['link'] !== ''): ?><a class="card__link" href="<?= e($k['link']) ?>"><?= typo($k['title']) ?></a><?php else: ?><?= typo($k['title']) ?><?php endif; ?>
                         </h3>
-                        <?php if ($k['text'] !== ''): ?><p class="kids-card__text"><?= e($k['text']) ?></p><?php endif; ?>
+                        <?php if ($k['text'] !== ''): ?><p class="kids-card__text"><?= typo($k['text']) ?></p><?php endif; ?>
                         <?php if ($k['link'] !== ''): ?><?= icon('arrow-right', 'kids-card__arrow') ?><?php endif; ?>
                     </div>
                 </li>
@@ -223,8 +226,11 @@ $slideCount = 1 + count($slides);
                 </li>
             <?php endforeach; ?>
         </ul>
-        <button type="button" class="carousel__arrow carousel__arrow--prev icon-btn" data-carousel-prev aria-label="Назад"><?= icon('chevron-left') ?></button>
-        <button type="button" class="carousel__arrow carousel__arrow--next icon-btn" data-carousel-next aria-label="Вперёд"><?= icon('chevron-right') ?></button>
+        <div class="carousel__bar">
+            <span class="carousel__progress" aria-hidden="true"><span data-carousel-thumb></span></span>
+            <button type="button" class="carousel__arrow icon-btn" data-carousel-prev aria-label="Назад"><?= icon('chevron-left') ?></button>
+            <button type="button" class="carousel__arrow icon-btn" data-carousel-next aria-label="Вперёд"><?= icon('chevron-right') ?></button>
+        </div>
     </div>
 </section>
 <?php endif; ?>

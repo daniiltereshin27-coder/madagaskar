@@ -10,7 +10,7 @@ $d = $data + ['stats' => [], 'advantages' => [], 'gallery' => [], 'profiles' => 
     <section class="rent-hero">
         <?= picture($d['hero_image'] ?? setting('hero_poster'), '', '100vw', ['class' => 'rent-hero__img', 'loading' => 'eager', 'fetchpriority' => 'high']) ?>
         <div class="rent-hero__content">
-            <h1 class="rent-hero__title"><?= e($meta['h1']) ?></h1>
+            <h1 class="rent-hero__title"><?= typo($meta['h1']) ?></h1>
             <?php if (!empty($d['hero_subtitle'])): ?><p class="rent-hero__subtitle"><?= e($d['hero_subtitle']) ?></p><?php endif; ?>
             <a class="btn btn--lg" href="#rent-form" data-goal="click_rent_button"><?= e($d['hero_button'] ?? 'Заявка на аренду') ?></a>
         </div>
@@ -35,7 +35,7 @@ $d = $data + ['stats' => [], 'advantages' => [], 'gallery' => [], 'profiles' => 
         <?php foreach ($d['advantages'] as $i => $a): ?>
             <li class="advantage reveal">
                 <span class="icon-circle icon-circle--lg tone-<?= $tones[$i % 6] ?>"><?= icon($a['icon'] ?: 'star') ?></span>
-                <span class="advantage__title"><?= e($a['title']) ?></span>
+                <span class="advantage__title"><?= typo($a['title']) ?></span>
             </li>
         <?php endforeach; ?>
     </ul>

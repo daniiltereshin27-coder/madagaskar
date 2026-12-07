@@ -6,7 +6,7 @@
 ?>
 <div class="container page-head">
     <?= partial('partials/breadcrumbs', ['items' => $meta['breadcrumbs']]) ?>
-    <h1><?= e($meta['h1']) ?></h1>
+    <h1><?= typo($meta['h1']) ?></h1>
     <?php if (count($chips) > 1): ?>
         <nav class="chips-row" aria-label="Подбор акций">
             <a class="chip<?= $current === '' ? ' is-active' : '' ?>" href="/promotions/"<?= $current === '' ? ' aria-current="true"' : '' ?>>Все акции</a>

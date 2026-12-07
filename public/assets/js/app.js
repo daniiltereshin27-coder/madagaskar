@@ -229,8 +229,15 @@
     document.querySelectorAll('[data-carousel]').forEach(function (root) {
       var track = root.querySelector('[data-carousel-track]');
       var prev = root.querySelector('[data-carousel-prev]'), next = root.querySelector('[data-carousel-next]');
+      var thumb = root.querySelector('[data-carousel-thumb]');
       function update() {
         var max = track.scrollWidth - track.clientWidth - 2;
+        if (thumb && track.scrollWidth > 0) {
+          var ratio = Math.min(1, track.clientWidth / track.scrollWidth);
+          var pos = max > 0 ? Math.min(1, track.scrollLeft / max) : 0;
+          thumb.style.width = (ratio * 100) + '%';
+          thumb.style.transform = 'translateX(' + (pos * (1 / ratio - 1) * 100) + '%)';
+        }
         if (prev) prev.disabled = track.scrollLeft <= 2;
         if (next) next.disabled = track.scrollLeft >= max;
         root.classList.toggle('is-static', max <= 0);

@@ -10,7 +10,7 @@ $tenantUrl = $p['tenant_slug'] ? '/' . $p['section_code'] . '/' . $p['tenant_slu
 ?>
 <div class="container page-head">
     <?= partial('partials/breadcrumbs', ['items' => $meta['breadcrumbs']]) ?>
-    <h1><?= e($meta['h1']) ?></h1>
+    <h1><?= typo($meta['h1']) ?></h1>
     <div class="chips-row">
         <span class="chip chip--static chip--soft"><?= icon('calendar-days') ?><?= e($p['date_from'] ? ru_date($p['date_from']) . ' – ' . ru_date($p['date_to']) : 'до ' . ru_date($p['date_to'], true)) ?></span>
         <?php if ($tenantUrl): ?>

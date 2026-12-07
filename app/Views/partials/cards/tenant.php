@@ -9,25 +9,31 @@ use App\Models\Section;
 use App\Models\Tenant;
 
 $full = $full ?? false;
-$photo = ($photo ?? false) && $t['photo'] !== '';
+$photo = (bool) ($photo ?? false); // в «Похожих» все карточки одного вида: фото или заглушка с названием того же размера
 $url = Tenant::url($t);
 $floor = Section::floorLabel((string) $t['floor']);
 ?>
 <article class="card tenant-card<?= $photo ? ' tenant-card--photo' : '' ?> reveal">
     <?php if ($photo): ?>
-        <div class="card__media tenant-card__photo"><?= picture($t['photo'], $t['title'], '(min-width: 1024px) 300px, 50vw') ?></div>
+        <div class="card__media tenant-card__photo">
+            <?php if ($t['photo'] !== ''): ?>
+                <?= picture($t['photo'], $t['title'], '(min-width: 1024px) 300px, 50vw') ?>
+            <?php else: ?>
+                <span class="tenant-card__photo-stub"><span class="tenant-card__wordmark<?= mb_strlen($t['title']) > 12 ? ' tenant-card__wordmark--long' : '' ?>" aria-hidden="true"><?= e($t['title']) ?></span></span>
+            <?php endif; ?>
+        </div>
     <?php else: ?>
         <div class="tenant-card__logo">
             <?php if ($t['logo'] !== ''): ?>
                 <img src="<?= e($t['logo']) ?>" alt="<?= e($t['title']) ?>" loading="lazy" decoding="async">
             <?php else: ?>
-                <span class="tenant-card__wordmark" aria-hidden="true"><?= e($t['title']) ?></span>
+                <span class="tenant-card__wordmark<?= mb_strlen($t['title']) > 12 ? ' tenant-card__wordmark--long' : '' ?>" aria-hidden="true"><?= e($t['title']) ?></span>
             <?php endif; ?>
         </div>
     <?php endif; ?>
     <div class="tenant-card__body">
         <?php if ($full): ?>
-            <span class="badge badge--neutral tenant-card__place"><?= e($t['place'] !== '' ? $floor . ' · место ' . $t['place'] : $floor) ?></span>
+            <span class="badge badge--neutral tenant-card__place"><?= e($floor) ?><?php if ($t['place'] !== ''): ?><span class="hide-sm"> · место</span><span class="show-sm"> ·</span> <?= e($t['place']) ?><?php endif; ?></span>
         <?php endif; ?>
         <h3 class="tenant-card__title"><a class="card__link" href="<?= e($url) ?>"><?= e($t['title']) ?></a></h3>
         <?php if (!$full && !empty($t['category'])): ?>
@@ -40,7 +46,7 @@ $floor = Section::floorLabel((string) $t['floor']);
                 <?php endif; ?>
                 <?php if ($t['floor'] !== 'park'): ?>
                     <button type="button" class="over tenant-card__link" data-scheme-open data-floor="<?= e($t['floor']) ?>"
-                            data-tenant="<?= e($t['title'] . ' — ' . Tenant::location($t)) ?>"><?= icon('map-pin', 'icon-sm') ?>Показать на схеме</button>
+                            data-tenant="<?= e($t['title'] . ' — ' . Tenant::location($t)) ?>"><?= icon('map-pin', 'icon-sm') ?><span class="hide-sm">Показать на схеме</span><span class="show-sm">На схеме</span></button>
                 <?php endif; ?>
             </div>
         <?php else: ?>

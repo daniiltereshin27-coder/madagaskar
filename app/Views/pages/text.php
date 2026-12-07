@@ -6,7 +6,7 @@
 ?>
 <div class="container page-head">
     <?= partial('partials/breadcrumbs', ['items' => $meta['breadcrumbs']]) ?>
-    <h1><?= e($meta['h1']) ?></h1>
+    <h1><?= typo($meta['h1']) ?></h1>
 </div>
 <div class="container">
     <article class="block text-page">

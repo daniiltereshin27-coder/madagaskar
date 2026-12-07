@@ -17,7 +17,7 @@ $gallery = array_values(array_unique(array_filter(array_merge([$t['photo']], arr
 ?>
 <div class="container page-head">
     <?= partial('partials/breadcrumbs', ['items' => $meta['breadcrumbs']]) ?>
-    <h1><?= e($meta['h1']) ?></h1>
+    <h1><?= typo($meta['h1']) ?></h1>
     <div class="chips-row">
         <span class="chip is-active chip--static"><?= e($floor) ?><?= $t['place'] !== '' ? ' · место ' . e($t['place']) : '' ?></span>
         <?php if ($t['floor'] !== 'park'): ?>
@@ -36,7 +36,8 @@ $gallery = array_values(array_unique(array_filter(array_merge([$t['photo']], arr
                 <div class="tenant-gallery__item"><?= picture($img, $t['title'] . ($i ? ' — фото ' . ($i + 1) : ''), '(min-width: 1024px) 860px, 100vw', $i === 0 ? ['loading' => 'eager', 'fetchpriority' => 'high'] : []) ?></div>
             <?php endforeach; ?>
         <?php else: ?>
-            <div class="tenant-gallery__item tenant-gallery__empty"><span class="tenant-card__wordmark"><?= e($t['title']) ?></span></div>
+            <?php /* фото ещё не загружено — показываем интерьер ТРЦ, чтобы не дублировать название из блока контактов */ ?>
+            <div class="tenant-gallery__item tenant-gallery__empty"><?= picture(setting('hero_poster'), 'ТРЦ «Мадагаскар»', '(min-width: 1024px) 860px, 100vw', ['loading' => 'eager']) ?></div>
         <?php endif; ?>
     </div>
 

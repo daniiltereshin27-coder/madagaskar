@@ -11,6 +11,7 @@ return [
     'address_short'  => 'ул. Л. Комсомола, 21А',
     'geo_lat'        => '56.0983',
     'geo_lon'        => '47.2869',
+    'map_embed_src'  => '',               // src карты из Конструктора Яндекс.Карт (https://yandex.ru/map-widget/v1/?um=constructor:...)
     'phone_main'     => '8 (8352) 24-24-30',
     'phone_second'   => '8 (8352) 24-24-33',
     'email'          => 'info@madagatc.ru',

@@ -8,7 +8,7 @@ use App\Models\Event;
 <div class="container page-head">
     <?= partial('partials/breadcrumbs', ['items' => $meta['breadcrumbs']]) ?>
     <div class="page-head__row">
-        <h1><?= e($meta['h1']) ?><?= $page > 1 ? '<span class="muted page-head__page"> — прошедшие, стр. ' . $page . '</span>' : '' ?></h1>
+        <h1><?= typo($meta['h1']) ?><?= $page > 1 ? '<span class="muted page-head__page"> — прошедшие, стр. ' . $page . '</span>' : '' ?></h1>
         <?php if ($upcoming && $past): ?>
             <a class="btn btn--secondary" href="#past"><?= icon('calendar-days') ?>Прошедшие события</a>
         <?php endif; ?>

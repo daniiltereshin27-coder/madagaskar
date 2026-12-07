@@ -12,7 +12,7 @@ $tenantUrl = $p['tenant_slug'] ? '/' . $p['section_code'] . '/' . $p['tenant_slu
         <?= $p['image'] ? picture($p['image'], $p['title'], '(min-width: 1024px) 420px, (min-width: 768px) 50vw, 100vw') : '' ?>
     </div>
     <div class="card__body">
-        <h3 class="card__title"><a class="card__link" href="<?= e(Promotion::url($p)) ?>"><?= e($p['title']) ?></a></h3>
+        <h3 class="card__title"><a class="card__link" href="<?= e(Promotion::url($p)) ?>"><?= typo($p['title']) ?></a></h3>
         <?php if ($tenantUrl): ?>
             <a class="over promo-card__org" href="<?= e($tenantUrl) ?>"><?= e($p['tenant_title']) ?><?= icon('chevron-right', 'icon-sm') ?></a>
         <?php else: ?>

@@ -43,7 +43,7 @@ $count = count($results['tenants']) + count($results['promotions']) + count($res
                                 <?php if ($t['logo'] !== ''): ?><img src="<?= e($t['logo']) ?>" alt="" loading="lazy"><?php else: ?><?= e(mb_substr($t['title'], 0, 2)) ?><?php endif; ?>
                             </span>
                             <span class="result__text">
-                                <span class="result__title"><?= e($t['title']) ?></span>
+                                <span class="result__title"><?= typo($t['title']) ?></span>
                                 <span class="result__meta"><?= e(Tenant::location($t)) ?><?= !empty($t['category']) ? ' · ' . e($t['category']) : '' ?></span>
                             </span>
                             <?= icon('chevron-right', 'result__arrow') ?>
@@ -63,7 +63,7 @@ $count = count($results['tenants']) + count($results['promotions']) + count($res
                         <a class="result" href="<?= e(Promotion::url($p)) ?>">
                             <span class="result__thumb"><?= $p['image'] ? picture($p['image'], '', '120px') : '' ?></span>
                             <span class="result__text">
-                                <span class="result__title"><?= e($p['title']) ?></span>
+                                <span class="result__title"><?= typo($p['title']) ?></span>
                                 <span class="result__meta"><?= e(Promotion::dateLabel($p)) ?><?= $p['tenant_title'] ? ' · ' . e($p['tenant_title']) : '' ?></span>
                             </span>
                             <?= icon('chevron-right', 'result__arrow') ?>
@@ -83,7 +83,7 @@ $count = count($results['tenants']) + count($results['promotions']) + count($res
                         <a class="result" href="<?= e(Event::url($ev)) ?>">
                             <span class="result__thumb"><?= $ev['image'] ? picture($ev['image'], '', '120px') : '' ?></span>
                             <span class="result__text">
-                                <span class="result__title"><?= e($ev['title']) ?></span>
+                                <span class="result__title"><?= typo($ev['title']) ?></span>
                                 <span class="result__meta"><?= e(ru_date($ev['starts_at'], true)) ?><?= Event::isPast($ev) ? ' · прошло' : '' ?></span>
                             </span>
                             <?= icon('chevron-right', 'result__arrow') ?>

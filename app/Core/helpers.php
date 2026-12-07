@@ -12,6 +12,15 @@ function e(mixed $value): string
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
+/** Экранирует и расставляет неразрывные пробелы: перед тире и после коротких предлогов/союзов (для заголовков). */
+function typo(mixed $value): string
+{
+    $s = e($value);
+    $s = preg_replace('/ (—|–)/u', '&nbsp;$1', $s);
+    $s = preg_replace('/(?<=\d) (?=\pL)/u', '&nbsp;', $s); // «3 этаж», «20 %»
+    return preg_replace('/(?<=^|\s|&nbsp;)(в|и|с|к|о|у|а|на|по|за|до|от|из|не|для|без|при)\s/iu', '$1&nbsp;', $s);
+}
+
 function base_url(string $path = '/'): string
 {
     return rtrim((string) Config::get('base_url', ''), '/') . '/' . ltrim($path, '/');

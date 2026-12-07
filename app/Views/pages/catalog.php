@@ -12,7 +12,7 @@ $hasFilters = $filters['floor'] !== '' || $filters['cat'] !== '' || $filters['so
 <div class="container page-head">
     <?= partial('partials/breadcrumbs', ['items' => $meta['breadcrumbs']]) ?>
     <div class="page-head__row">
-        <h1><?= e($meta['h1']) ?></h1>
+        <h1><?= typo($meta['h1']) ?></h1>
         <div class="page-head__actions">
             <button type="button" class="btn btn--secondary filter-toggle" aria-expanded="<?= $hasFilters ? 'true' : 'false' ?>" aria-controls="catalog-filter" data-filter-toggle>
                 <?= icon('sliders-horizontal') ?><?= e($section['filter_label'] ?: 'Подбор') ?>

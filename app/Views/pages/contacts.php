@@ -8,12 +8,13 @@ $lat = setting('geo_lat');
 $lon = setting('geo_lon');
 $phones = array_values(array_filter([setting('phone_main'), setting('phone_second')]));
 // Виджет Яндекс.Карт без ключа (map-widget). Маршрут — открывает Яндекс.Карты с точкой назначения.
-$mapSrc = 'https://yandex.ru/map-widget/v1/?ll=' . $lon . '%2C' . $lat . '&z=16&pt=' . $lon . '%2C' . $lat . '%2Cpm2rdm';
+// Карта из Конструктора Яндекс.Карт (без рекламного блока) — адрес задаётся в настройках; иначе — бесплатный виджет.
+$mapSrc = setting('map_embed_src') ?: 'https://yandex.ru/map-widget/v1/?ll=' . $lon . '%2C' . $lat . '&z=16&pt=' . $lon . '%2C' . $lat . '%2Cpm2rdm';
 $routeHref = 'https://yandex.ru/maps/?rtext=~' . $lat . '%2C' . $lon . '&rtt=auto';
 ?>
 <div class="container page-head">
     <?= partial('partials/breadcrumbs', ['items' => $meta['breadcrumbs']]) ?>
-    <h1><?= e($meta['h1']) ?></h1>
+    <h1><?= typo($meta['h1']) ?></h1>
 </div>
 
 <div class="container contacts">
