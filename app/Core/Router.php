@@ -49,6 +49,10 @@ final class Router
 
     public function dispatch(string $method, string $uri): void
     {
+        // HEAD обрабатываем как GET (тело встроенный сервер и Apache отбросят сами)
+        if ($method === 'HEAD') {
+            $method = 'GET';
+        }
         $path = rawurldecode(parse_url($uri, PHP_URL_PATH) ?: '/');
         $query = parse_url($uri, PHP_URL_QUERY);
         $qs = $query ? '?' . $query : '';

@@ -25,6 +25,14 @@ require ROOT . '/config/routes.php';
 try {
     $router->dispatch($_SERVER['REQUEST_METHOD'] ?? 'GET', $_SERVER['REQUEST_URI'] ?? '/');
 } catch (HttpException $e) {
+    // Адрес совпал с шаблоном маршрута, но записи нет (например, старый слаг) — сначала смотрим таблицу редиректов
+    if ($e->status === 404) {
+        $uri = parse_url($_SERVER['REQUEST_URI'] ?? '/');
+        $target = \App\Core\Redirects::find($uri['path'] ?? '/', $uri['query'] ?? '');
+        if ($target !== null) {
+            redirect($target, 301);
+        }
+    }
     (new ErrorController())->show($e->status);
 } catch (Throwable $e) {
     error_log((string) $e);

@@ -29,7 +29,322 @@
     items.forEach(function (el) { io.observe(el); });
   }
 
+
+  /* ---------- Шапка: тень при прилипании, поиск, бургер ---------- */
+  function initHeader() {
+    var header = document.querySelector('[data-header]');
+    if (!header) return;
+    var onScroll = function () { header.classList.toggle('is-stuck', window.scrollY > 60); };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    var toggle = header.querySelector('[data-search-toggle]');
+    var panel = document.getElementById('header-search');
+    if (toggle && panel) {
+      toggle.addEventListener('click', function () {
+        var open = panel.hidden;
+        panel.hidden = !open;
+        toggle.setAttribute('aria-expanded', String(open));
+        if (open) panel.querySelector('input').focus();
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !panel.hidden) { panel.hidden = true; toggle.setAttribute('aria-expanded', 'false'); toggle.focus(); }
+      });
+    }
+
+    var menu = document.querySelector('[data-mobile-menu]');
+    var burger = header.querySelector('[data-menu-toggle]');
+    if (menu && burger) {
+      var close = function () {
+        menu.hidden = true; burger.setAttribute('aria-expanded', 'false'); document.body.classList.remove('is-locked');
+      };
+      burger.addEventListener('click', function () {
+        menu.hidden = false; burger.setAttribute('aria-expanded', 'true'); document.body.classList.add('is-locked');
+        menu.querySelector('[data-menu-close]').focus();
+      });
+      menu.addEventListener('click', function (e) {
+        if (e.target === menu || e.target.closest('[data-menu-close]') || e.target.closest('a, [data-scheme-open]')) close();
+      });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !menu.hidden) { close(); burger.focus(); } });
+    }
+  }
+
+  /* ---------- Модальные окна на <dialog> ---------- */
+  function openModal(dialog) {
+    if (!dialog || dialog.open) return;
+    if (typeof dialog.showModal === 'function') dialog.showModal(); else dialog.setAttribute('open', '');
+    document.body.classList.add('is-locked');
+  }
+  function initModals() {
+    document.addEventListener('click', function (e) {
+      var opener = e.target.closest('[data-modal-open]');
+      if (opener) { e.preventDefault(); openModal(document.getElementById(opener.getAttribute('data-modal-open'))); }
+      var closer = e.target.closest('[data-modal-close]');
+      if (closer) closer.closest('dialog').close();
+      // клик по подложке
+      if (e.target.tagName === 'DIALOG' && e.target.open) e.target.close();
+    });
+    document.querySelectorAll('dialog.modal').forEach(function (d) {
+      d.addEventListener('close', function () { document.body.classList.remove('is-locked'); });
+    });
+  }
+
+  /* ---------- Окно «Схема ТРЦ» (2ГИС MapGL при наличии ключа) ---------- */
+  function initScheme() {
+    var dialog = document.getElementById('scheme-modal');
+    if (!dialog) return;
+    var floorButtons = dialog.querySelectorAll('[data-scheme-floor]');
+    var tenantLine = dialog.querySelector('[data-scheme-tenant]');
+    var stubTitle = dialog.querySelector('[data-scheme-stub-title]');
+    var key = dialog.getAttribute('data-dgis-key');
+    var map = null, plan = null, current = '1';
+
+    function setFloor(floor) {
+      current = floor;
+      floorButtons.forEach(function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-scheme-floor') === floor)); });
+      if (stubTitle) stubTitle.textContent = floor + ' этаж';
+      if (map && plan) {
+        var idx = plan.floorLevels.findIndex(function (l) { return String(l.floorLevelName).trim() === floor; });
+        if (idx >= 0) map.setFloorPlanLevel(plan.floorPlanId, idx);
+      }
+    }
+
+    function loadMap() {
+      if (!key || map) return;
+      var s = document.createElement('script');
+      s.src = 'https://mapgl.2gis.com/api/js/v1';
+      s.onload = function () {
+        var box = dialog.querySelector('[data-scheme-map]');
+        box.innerHTML = '';
+        map = new window.mapgl.Map(box, {
+          key: key, zoom: 19, center: [Number(dialog.getAttribute('data-lon')), Number(dialog.getAttribute('data-lat'))]
+        });
+        map.on('floorplanshow', function (ev) { plan = ev; setFloor(current); });
+      };
+      document.head.appendChild(s);
+    }
+
+    floorButtons.forEach(function (b) {
+      b.addEventListener('click', function () { setFloor(b.getAttribute('data-scheme-floor')); });
+    });
+
+    document.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-scheme-open]');
+      if (!btn) return;
+      e.preventDefault();
+      var floor = btn.getAttribute('data-floor') || '1';
+      var tenant = btn.getAttribute('data-tenant');
+      tenantLine.hidden = !tenant;
+      if (tenant) tenantLine.textContent = tenant;
+      setFloor(/^[1-4]$/.test(floor) ? floor : '1');
+      openModal(dialog);
+      loadMap();
+      if (window.mgGoal) window.mgGoal('open_scheme');
+    });
+  }
+
+  /* ---------- Слайдер первого экрана: видео, автопрокрутка 7 с, пауза при наведении, точки, стрелки, свайп ---------- */
+  function initHero() {
+    var root = document.querySelector('[data-slider]');
+    if (!root) return;
+    var slides = root.querySelectorAll('.hero__slide');
+    var dots = root.querySelectorAll('.hero__dot');
+    var delay = Number(root.getAttribute('data-autoplay')) || 7000;
+    var index = 0, timer = null, hover = false, paused = reduceMotion;
+    if (paused) root.classList.add('is-paused');
+
+    // Фоновое видео: грузим после первого рендера, на мобильных и при reduced motion — только постер
+    var video = root.querySelector('.hero__video');
+    var allowVideo = video && !reduceMotion && window.matchMedia('(min-width: 768px)').matches &&
+      !(navigator.connection && navigator.connection.saveData);
+    if (allowVideo) {
+      window.addEventListener('load', function () {
+        [['webm', 'video/webm'], ['mp4', 'video/mp4']].forEach(function (s) {
+          var src = video.getAttribute('data-src-' + s[0]);
+          if (!src) return;
+          var el = document.createElement('source');
+          el.src = src; el.type = s[1];
+          video.appendChild(el);
+        });
+        video.load();
+        video.addEventListener('playing', function () { video.classList.add('is-playing'); }, { once: true });
+        var p = video.play();
+        if (p && p.catch) p.catch(function () {});
+      });
+    }
+
+    function go(i) {
+      if (slides.length < 2) return;
+      index = (i + slides.length) % slides.length;
+      slides.forEach(function (s, n) {
+        var on = n === index;
+        s.classList.toggle('is-active', on);
+        s.setAttribute('aria-hidden', String(!on));
+        s.querySelectorAll('a').forEach(function (a) { a.tabIndex = on ? 0 : -1; });
+      });
+      dots.forEach(function (d, n) {
+        d.classList.toggle('is-active', n === index);
+        if (n === index) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current');
+      });
+      if (video && allowVideo) { if (index === 0) video.play().catch(function () {}); else video.pause(); }
+      schedule();
+    }
+    function schedule() {
+      clearTimeout(timer);
+      if (!paused && !hover && slides.length > 1) timer = setTimeout(function () { go(index + 1); }, delay);
+    }
+
+    dots.forEach(function (d, n) { d.addEventListener('click', function () { go(n); }); });
+    var prev = root.querySelector('[data-slider-prev]'), next = root.querySelector('[data-slider-next]');
+    if (prev) prev.addEventListener('click', function () { go(index - 1); });
+    if (next) next.addEventListener('click', function () { go(index + 1); });
+    var pause = root.querySelector('[data-slider-pause]');
+    if (pause) pause.addEventListener('click', function () {
+      paused = !paused;
+      root.classList.toggle('is-paused', paused);
+      pause.setAttribute('aria-label', paused ? 'Запустить прокрутку' : 'Остановить прокрутку');
+      schedule();
+    });
+    root.addEventListener('mouseenter', function () { hover = true; schedule(); });
+    root.addEventListener('mouseleave', function () { hover = false; schedule(); });
+    root.addEventListener('focusin', function () { hover = true; schedule(); });
+    root.addEventListener('focusout', function () { hover = false; schedule(); });
+
+    // Свайп
+    var x0 = null, y0 = null;
+    root.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+    root.addEventListener('touchend', function (e) {
+      if (x0 === null) return;
+      var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) go(index + (dx < 0 ? 1 : -1));
+      x0 = null;
+    }, { passive: true });
+
+    document.addEventListener('visibilitychange', function () { if (document.hidden) clearTimeout(timer); else schedule(); });
+    schedule();
+  }
+
+  /* ---------- Карусели на scroll-snap: стрелки листают на ширину видимой области ---------- */
+  function initCarousels() {
+    document.querySelectorAll('[data-carousel]').forEach(function (root) {
+      var track = root.querySelector('[data-carousel-track]');
+      var prev = root.querySelector('[data-carousel-prev]'), next = root.querySelector('[data-carousel-next]');
+      function update() {
+        var max = track.scrollWidth - track.clientWidth - 2;
+        if (prev) prev.disabled = track.scrollLeft <= 2;
+        if (next) next.disabled = track.scrollLeft >= max;
+        root.classList.toggle('is-static', max <= 0);
+      }
+      function step(dir) {
+        var item = track.querySelector('.carousel__item');
+        var gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+        var w = item ? item.getBoundingClientRect().width + gap : track.clientWidth;
+        var per = Math.max(1, Math.floor((track.clientWidth - parseFloat(getComputedStyle(track).paddingLeft) * 2 + gap) / w));
+        track.scrollBy({ left: dir * w * per, behavior: reduceMotion ? 'auto' : 'smooth' });
+      }
+      if (prev) prev.addEventListener('click', function () { step(-1); });
+      if (next) next.addEventListener('click', function () { step(1); });
+      track.addEventListener('scroll', update, { passive: true });
+      window.addEventListener('resize', update);
+      update();
+    });
+  }
+
+  /* ---------- Табы (клавиатура: стрелки влево/вправо) ---------- */
+  function initTabs() {
+    document.querySelectorAll('[data-tabs]').forEach(function (list) {
+      var tabs = Array.prototype.slice.call(list.querySelectorAll('[role="tab"]'));
+      var all = list.parentElement.querySelector('[data-tabs-all]');
+      function select(tab, focus) {
+        tabs.forEach(function (t) {
+          var on = t === tab;
+          t.setAttribute('aria-selected', String(on));
+          t.tabIndex = on ? 0 : -1;
+          var panel = document.getElementById(t.getAttribute('aria-controls'));
+          if (panel) {
+            panel.hidden = !on;
+            if (on) panel.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('is-visible'); });
+          }
+        });
+        if (all && tab.getAttribute('data-all-link')) {
+          all.href = tab.getAttribute('data-all-link');
+          all.firstChild.textContent = tab.getAttribute('data-all-label');
+        }
+        if (focus) tab.focus();
+      }
+      tabs.forEach(function (t, i) {
+        t.addEventListener('click', function () { select(t); });
+        t.addEventListener('keydown', function (e) {
+          if (e.key === 'ArrowRight') select(tabs[(i + 1) % tabs.length], true);
+          if (e.key === 'ArrowLeft') select(tabs[(i - 1 + tabs.length) % tabs.length], true);
+        });
+      });
+    });
+  }
+
+  /* ---------- Фильтр каталога: на мобильных открывается кнопкой ---------- */
+  function initFilter() {
+    var btn = document.querySelector('[data-filter-toggle]');
+    var form = document.querySelector('[data-filter]');
+    if (!btn || !form) return;
+    btn.addEventListener('click', function () {
+      var open = !form.classList.contains('is-open');
+      form.classList.toggle('is-open', open);
+      btn.setAttribute('aria-expanded', String(open));
+    });
+    // Пустые параметры в адрес не пишем: /shops/?floor=2 вместо /shops/?floor=2&cat=&sort=az
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var params = new URLSearchParams(new FormData(form));
+      var clean = new URLSearchParams();
+      params.forEach(function (v, k) { if (v && !(k === 'sort' && v === 'az')) clean.append(k, v); });
+      var q = clean.toString();
+      window.location.href = form.getAttribute('action') + (q ? '?' + q : '');
+    });
+  }
+
+  /* ---------- Поле загрузки файла: показываем имя выбранного файла ---------- */
+  function initFileFields() {
+    document.querySelectorAll('.file-field input[type="file"]').forEach(function (input) {
+      input.addEventListener('change', function () {
+        var field = input.closest('.file-field');
+        var label = field.querySelector('[data-file-name]');
+        var file = input.files && input.files[0];
+        field.classList.toggle('has-file', !!file);
+        if (label) label.textContent = file ? file.name : 'Выберите файл или перетащите сюда';
+      });
+    });
+  }
+
+  /* ---------- Карта на контактах: iframe грузим, только когда блок близко к экрану ---------- */
+  function initLazyIframes() {
+    var boxes = document.querySelectorAll('[data-lazy-iframe]');
+    if (!boxes.length) return;
+    function load(box) {
+      if (box.querySelector('iframe')) return;
+      var f = document.createElement('iframe');
+      f.src = box.getAttribute('data-lazy-iframe');
+      f.title = box.getAttribute('data-title') || '';
+      f.loading = 'lazy';
+      f.allowFullscreen = true;
+      box.appendChild(f);
+    }
+    if (!('IntersectionObserver' in window)) { boxes.forEach(load); return; }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) { load(en.target); io.unobserve(en.target); } });
+    }, { rootMargin: '200px' });
+    boxes.forEach(function (b) { io.observe(b); });
+  }
   document.addEventListener('DOMContentLoaded', function () {
     initReveal();
+    initHeader();
+    initModals();
+    initScheme();
+    initHero();
+    initCarousels();
+    initTabs();
+    initFilter();
+    initFileFields();
+    initLazyIframes();
   });
 })();

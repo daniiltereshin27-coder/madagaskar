@@ -26,6 +26,8 @@ final class DB
             );
             if (self::driver() === 'sqlite') {
                 self::$pdo->exec('PRAGMA foreign_keys = ON');
+                // В SQLite LOWER() не знает кириллицу — для поиска подменяем на mb_strtolower (в MySQL работает штатно)
+                self::$pdo->sqliteCreateFunction('lower', static fn ($v) => $v === null ? null : mb_strtolower((string) $v), 1);
             }
         }
         return self::$pdo;

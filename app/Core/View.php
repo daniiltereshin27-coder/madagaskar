@@ -42,7 +42,8 @@ final class View
     /** Полная страница: шаблон + layout. */
     public static function page(string $name, array $data = [], array $meta = [], string $layout = 'layouts/site'): string
     {
-        $content = self::partial($name, $data);
-        return self::partial($layout, ['content' => $content, 'meta' => Meta::fill($meta)] + $data);
+        $meta = Meta::fill($meta);
+        $content = self::partial($name, $data + ['meta' => $meta]);
+        return self::partial($layout, ['content' => $content, 'meta' => $meta] + $data);
     }
 }

@@ -159,3 +159,58 @@ function is_active(string $href): bool
     $path = current_path();
     return $href === '/' ? $path === '/' : str_starts_with($path, $href);
 }
+
+/** Микроразметка ShoppingCenter (главная и контакты). */
+function shopping_center_schema(): array
+{
+    $open = setting('hours_open');
+    $close = setting('hours_close');
+    return [
+        '@context'  => 'https://schema.org',
+        '@type'     => 'ShoppingCenter',
+        'name'      => setting('site_name'),
+        'url'       => base_url('/'),
+        'logo'      => base_url('/favicon.svg'),
+        'image'     => base_url('/assets/img/og-default.jpg'),
+        'telephone' => array_values(array_filter([setting('phone_main'), setting('phone_second')])),
+        'email'     => setting('email'),
+        'address'   => [
+            '@type'           => 'PostalAddress',
+            'streetAddress'   => 'ул. Ленинского Комсомола, 21А',
+            'addressLocality' => setting('city'),
+            'addressCountry'  => 'RU',
+        ],
+        'geo' => ['@type' => 'GeoCoordinates', 'latitude' => setting('geo_lat'), 'longitude' => setting('geo_lon')],
+        'openingHoursSpecification' => [[
+            '@type'     => 'OpeningHoursSpecification',
+            'dayOfWeek' => ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+            'opens'     => $open,
+            'closes'    => $close,
+        ]],
+        'sameAs' => array_values(array_filter([setting('social_vk'), setting('social_tg'), setting('social_dzen')])),
+    ];
+}
+
+/** Основное меню (порядок — как в ТЗ). */
+function site_menu(): array
+{
+    return [
+        ['Акции', '/promotions/'],
+        ['Развлечения', '/entertainment/'],
+        ['Еда', '/restaurants/'],
+        ['Мероприятия в ТРЦ', '/events/'],
+        ['Магазины', '/shops/'],
+        ['Услуги', '/services/'],
+        ['Контакты', '/contacts/'],
+    ];
+}
+
+/** Соцсети из настроек: [код иконки, подпись, ссылка]. */
+function site_socials(): array
+{
+    return array_values(array_filter([
+        ['vk', 'ВКонтакте', setting('social_vk')],
+        ['telegram', 'Telegram', setting('social_tg')],
+        ['dzen', 'Дзен', setting('social_dzen')],
+    ], static fn ($s) => $s[2] !== ''));
+}
