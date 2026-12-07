@@ -1,8 +1,14 @@
-# Загруженные файлы никогда не исполняются как скрипты
-<FilesMatch "\.(php[0-9]?|phtml|phar|pl|py|cgi|sh)$">
-    Require all denied
-</FilesMatch>
+# Загрузки из админки: только статика, никакого выполнения скриптов
+Options -Indexes -ExecCGI
 <IfModule mod_php.c>
     php_flag engine off
 </IfModule>
-Options -Indexes -ExecCGI
+<IfModule mod_php7.c>
+    php_flag engine off
+</IfModule>
+<FilesMatch "\.(php\d?|phtml|phar|pl|py|cgi|sh|html?|svg)$">
+    Require all denied
+</FilesMatch>
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+</IfModule>

@@ -122,6 +122,7 @@ foreach ($args as $a) {
 }
 if ($adminArg !== null) {
     [$email, $pass] = array_pad(explode(':', $adminArg, 2), 2, '');
+    $email = mb_strtolower(trim($email));
     if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($pass) < 10) {
         exit("Нужен корректный e-mail и пароль не короче 10 символов: --admin=email:пароль\n");
     }

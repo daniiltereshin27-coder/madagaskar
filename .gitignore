@@ -13,6 +13,8 @@
 /storage/cache/*
 /storage/logs/*
 /storage/*.sqlite
+/storage/requests/*
+!/storage/requests/.gitkeep
 !/storage/cache/.gitkeep
 !/storage/logs/.gitkeep
 

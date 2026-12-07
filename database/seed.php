@@ -291,7 +291,13 @@ $privacy = <<<'HTML'
 <h2>6. Права посетителя</h2>
 <p>Порядок получения сведений об обработке, уточнения и удаления данных. Контакт для обращений: info@madagatc.ru.</p>
 HTML;
+// Системные страницы — только для SEO-полей из админки (тексты у них в своих разделах)
 $pages = [
+    ['slug' => 'home', 'title' => 'Главная', 'body' => null, 'active' => 1],
+    ['slug' => 'promotions', 'title' => 'Акции', 'body' => null, 'active' => 1],
+    ['slug' => 'events', 'title' => 'Мероприятия', 'body' => null, 'active' => 1],
+    ['slug' => 'tenant', 'title' => 'Арендаторам', 'body' => null, 'active' => 1],
+    ['slug' => 'contacts', 'title' => 'Контакты', 'body' => null, 'active' => 1],
     ['slug' => 'privacy', 'title' => 'Политика обработки персональных данных', 'body' => $privacy, 'active' => 1],
 ];
 
