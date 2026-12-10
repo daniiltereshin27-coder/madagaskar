@@ -16,7 +16,7 @@ final class PageController
     {
         $data = Content::tenantPage();
         return View::page('pages/rent', [
-            'data'    => $data,
+            'rent'    => $data,  // не 'data': это имя занято внутри View
             'tenants' => Tenant::bySlugs($data['tenants'] ?? []),
         ], [
             'title'       => 'Арендаторам — аренда торговых площадей',

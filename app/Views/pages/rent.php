@@ -1,41 +1,67 @@
 <?php
 /**
- * «Арендаторам». Все цифры и тексты — из админки (tenant_page.data).
- * @var array $data @var array $tenants @var array $meta
+ * «Арендаторам»: первый экран, «О ТРЦ», «Мадагаскар» в цифрах, «Почему выбирают нас», логотипы арендаторов,
+ * фото ТРЦ, заявка. Все тексты, цифры и фото — из админки (tenant_page.data).
+ * Переменная называется $rent: имя $data занято внутри View (extract с EXTR_SKIP его пропускает).
+ * @var array $rent @var array $tenants @var array $meta
  */
 $tones = ['peach', 'lemon', 'lavender', 'sky', 'mint', 'rose'];
-$d = $data + ['stats' => [], 'advantages' => [], 'gallery' => [], 'profiles' => []];
+$d = $rent + ['stats' => [], 'advantages' => [], 'gallery' => [], 'profiles' => [], 'about_images' => []];
 ?>
 <div class="container">
     <section class="rent-hero">
         <?= picture($d['hero_image'] ?? setting('hero_poster'), '', '100vw', ['class' => 'rent-hero__img', 'loading' => 'eager', 'fetchpriority' => 'high']) ?>
         <div class="rent-hero__content">
             <h1 class="rent-hero__title"><?= typo($meta['h1']) ?></h1>
-            <?php if (!empty($d['hero_subtitle'])): ?><p class="rent-hero__subtitle"><?= e($d['hero_subtitle']) ?></p><?php endif; ?>
+            <?php if (!empty($d['hero_subtitle'])): ?><p class="rent-hero__subtitle"><?= typo($d['hero_subtitle']) ?></p><?php endif; ?>
             <a class="btn btn--lg" href="#rent-form" data-goal="click_rent_button"><?= e($d['hero_button'] ?? 'Заявка на аренду') ?></a>
         </div>
     </section>
-
-    <?php if ($d['stats']): ?>
-        <ul class="stats" data-reveal-group>
-            <?php foreach ($d['stats'] as $i => $s): ?>
-                <li class="stat tone-<?= $tones[$i % 6] ?> reveal">
-                    <span class="stat__value"><?= e($s['value']) ?></span>
-                    <span class="stat__label"><?= e($s['label']) ?></span>
-                </li>
-            <?php endforeach; ?>
-        </ul>
-    <?php endif; ?>
 </div>
+
+<?php if (!empty($d['about_text'])): ?>
+<section class="container section rent-about" aria-labelledby="about-title">
+    <div class="rent-about__text reveal">
+        <p class="rent-about__kicker"><?= icon('butterfly') ?>О ТРЦ</p>
+        <h2 id="about-title"><?= typo($d['about_title'] ?? 'ТРЦ «Мадагаскар»') ?></h2>
+        <div class="rent-about__body"><?= typo_html($d['about_text']) ?></div>
+        <?php if (!empty($d['about_signature'])): ?><p class="rent-about__sign"><?= typo($d['about_signature']) ?></p><?php endif; ?>
+    </div>
+    <?php if ($d['about_images']): ?>
+        <div class="rent-about__media<?= count($d['about_images']) > 1 ? ' rent-about__media--pair' : '' ?> reveal">
+            <?php foreach (array_slice($d['about_images'], 0, 2) as $i => $img): ?>
+                <div class="rent-about__photo"><?= picture($img, $i === 0 ? 'Атриум ТРЦ «Мадагаскар»' : 'ТРЦ «Мадагаскар» внутри', '(min-width: 1024px) 560px, 100vw') ?></div>
+            <?php endforeach; ?>
+        </div>
+    <?php endif; ?>
+</section>
+<?php endif; ?>
+
+<?php if ($d['stats']): ?>
+<section class="container section section--sm" aria-labelledby="stats-title">
+    <?= partial('partials/section-head', ['title' => '«Мадагаскар» в цифрах', 'id' => 'stats-title']) ?>
+    <ul class="stats" data-reveal-group>
+        <?php foreach ($d['stats'] as $i => $s): ?>
+            <li class="stat tone-<?= $tones[$i % 6] ?> reveal">
+                <span class="stat__value"><?= e($s['value']) ?></span>
+                <span class="stat__label"><?= typo($s['label']) ?></span>
+            </li>
+        <?php endforeach; ?>
+    </ul>
+</section>
+<?php endif; ?>
 
 <?php if ($d['advantages']): ?>
 <section class="container section section--sm" aria-labelledby="adv-title">
-    <?= partial('partials/section-head', ['title' => 'Преимущества', 'id' => 'adv-title']) ?>
+    <?= partial('partials/section-head', ['title' => 'Почему выбирают нас', 'id' => 'adv-title']) ?>
     <ul class="advantages" data-reveal-group>
         <?php foreach ($d['advantages'] as $i => $a): ?>
             <li class="advantage reveal">
                 <span class="icon-circle icon-circle--lg tone-<?= $tones[$i % 6] ?>"><?= icon($a['icon'] ?: 'star') ?></span>
-                <span class="advantage__title"><?= typo($a['title']) ?></span>
+                <div>
+                    <h3 class="advantage__title"><?= typo($a['title']) ?></h3>
+                    <?php if (!empty($a['text'])): ?><p class="advantage__text"><?= typo($a['text']) ?></p><?php endif; ?>
+                </div>
             </li>
         <?php endforeach; ?>
     </ul>
@@ -62,7 +88,8 @@ $d = $data + ['stats' => [], 'advantages' => [], 'gallery' => [], 'profiles' => 
 <?php endif; ?>
 
 <?php if ($d['gallery']): ?>
-<section class="container section section--sm" aria-label="Фото ТРЦ">
+<section class="container section section--sm" aria-labelledby="photos-title">
+    <?= partial('partials/section-head', ['title' => 'Фото ТРЦ', 'id' => 'photos-title']) ?>
     <ul class="gallery gallery--wide" data-reveal-group>
         <?php foreach ($d['gallery'] as $i => $img): ?>
             <li class="gallery__item reveal"><?= picture($img, 'ТРЦ «Мадагаскар» — фото ' . ($i + 1), '(min-width: 1024px) 320px, 50vw') ?></li>

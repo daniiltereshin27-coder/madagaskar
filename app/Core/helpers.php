@@ -15,10 +15,22 @@ function e(mixed $value): string
 /** Экранирует и расставляет неразрывные пробелы: перед тире и после коротких предлогов/союзов (для заголовков). */
 function typo(mixed $value): string
 {
-    $s = e($value);
+    return typo_glue(e($value));
+}
+
+/** Неразрывные пробелы в уже экранированном тексте: перед тире, в числах, после цифр и коротких предлогов. */
+function typo_glue(string $s): string
+{
     $s = preg_replace('/ (—|–)/u', '&nbsp;$1', $s);
+    $s = preg_replace('/(?<=\d) (?=\d{3}(?!\d))/u', '&nbsp;', $s); // «290 000», «12 500»
     $s = preg_replace('/(?<=\d) (?=\pL)/u', '&nbsp;', $s); // «3 этаж», «20 %»
     return preg_replace('/(?<=^|\s|&nbsp;)(в|и|с|к|о|у|а|на|по|за|до|от|из|не|для|без|при)\s/iu', '$1&nbsp;', $s);
+}
+
+/** То же для HTML из редактора: правится только текст между тегами. */
+function typo_html(string $html): string
+{
+    return preg_replace_callback('/(?<=>|^)([^<]+)/u', static fn ($m) => typo_glue($m[1]), $html);
 }
 
 function base_url(string $path = '/'): string

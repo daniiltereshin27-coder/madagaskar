@@ -82,7 +82,12 @@ const WIDTHS = [640, 1280, 1920];
 
 async function toWebp(src, outBase) {
   const meta = await sharp(src).metadata();
-  for (const w of WIDTHS) {
+  for (const [i, w] of WIDTHS.entries()) {
+    // ширины больше исходника не нужны: берём только первую из них (в полном размере исходника)
+    if (i > 0 && WIDTHS[i - 1] >= meta.width) {
+      fs.rmSync(`${outBase}-${w}.webp`, { force: true });
+      continue;
+    }
     const width = Math.min(w, meta.width);
     await sharp(src).resize({ width, withoutEnlargement: true }).webp({ quality: 80 }).toFile(`${outBase}-${w}.webp`);
   }
@@ -93,6 +98,9 @@ async function images() {
     // [исходник, папка назначения]
     ...['hero-poster', 'kids-playground', 'kids-trampoline', 'kids-stores', 'kids-mother-room', 'video-greeting']
       .map((n) => [`src/img/${n}.png`, 'public/assets/img']),
+    // «Арендаторам»: фото ТРЦ с текущего сайта (фасад, атриумы, галерея)
+    ...['rent-facade', 'rent-atrium', 'rent-atrium-2', ...[1, 2, 3, 4, 5, 6, 7, 8].map((i) => `rent-photo-${i}`)]
+      .map((n) => [`src/img/${n}.jpg`, 'public/assets/img/rent']),
     // демо-баннеры — как будто загружены через админку
     ...['banner-winter', 'banner-sale', 'banner-family'].map((n) => [`seed/banners/${n}.png`, 'public/uploads/banners']),
   ];
@@ -103,7 +111,7 @@ async function images() {
       continue;
     }
     mkdir(path.join(ROOT, outDir));
-    await toWebp(abs, path.join(ROOT, outDir, path.basename(src, '.png')));
+    await toWebp(abs, path.join(ROOT, outDir, path.basename(src).replace(/\.(png|jpe?g)$/, '')));
     log('webp:', src);
   }
   // Картинка для соцсетей по умолчанию (OG 1200×630)
