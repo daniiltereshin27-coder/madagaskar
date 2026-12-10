@@ -18,6 +18,8 @@ $floor = Section::floorLabel((string) $t['floor']);
         <div class="card__media tenant-card__photo">
             <?php if ($t['photo'] !== ''): ?>
                 <?= picture($t['photo'], $t['title'], '(min-width: 1024px) 300px, 50vw') ?>
+            <?php elseif ($t['logo'] !== ''): ?>
+                <span class="tenant-card__photo-logo"><img src="<?= e($t['logo']) ?>" alt="<?= e($t['title']) ?>" loading="lazy" decoding="async"></span>
             <?php else: ?>
                 <span class="tenant-card__photo-stub"><span class="tenant-card__wordmark<?= mb_strlen($t['title']) > 12 ? ' tenant-card__wordmark--long' : '' ?>" aria-hidden="true"><?= e($t['title']) ?></span></span>
             <?php endif; ?>
