@@ -2,7 +2,7 @@
 /** Витрина дизайн-системы (только env = dev): токены, шрифты, иконки, компоненты. */
 $colors = ['--bg' => '#FAF7F3', '--surface' => '#FFFFFF', '--text' => '#1B1E24', '--muted' => '#6B6F76', '--accent' => '#DA532C', '--accent-hover' => '#C2461F'];
 $tones = ['peach' => 'shopping-bag', 'lemon' => 'utensils', 'lavender' => 'gamepad-2', 'sky' => 'clapperboard', 'mint' => 'baby', 'rose' => 'percent'];
-$icons = ['search', 'clock', 'map', 'map-pin', 'phone', 'mail', 'menu', 'x', 'arrow-right', 'arrow-up-right', 'chevron-down', 'calendar', 'sliders-horizontal', 'square-parking', 'wifi', 'banknote', 'gift', 'luggage', 'users', 'shield-check', 'store', 'link', 'user', 'send', 'navigation', 'play', 'pause', 'car', 'sparkles', 'ticket', 'vk', 'telegram', 'dzen', 'butterfly'];
+$icons = ['search', 'clock', 'map', 'map-pin', 'phone', 'mail', 'menu', 'x', 'arrow-right', 'arrow-up-right', 'chevron-down', 'calendar', 'sliders-horizontal', 'square-parking', 'wifi', 'banknote', 'gift', 'luggage', 'users', 'shield-check', 'store', 'link', 'user', 'send', 'navigation', 'play', 'pause', 'car', 'sparkles', 'ticket', 'vk', 'telegram', 'max', 'dzen', 'butterfly'];
 ?>
 <div class="container">
     <nav aria-label="Хлебные крошки"><ol class="breadcrumbs"><li><a href="/">Главная</a></li><li><span aria-current="page">Дизайн-система</span></li></ol></nav>

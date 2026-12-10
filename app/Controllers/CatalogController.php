@@ -61,7 +61,8 @@ final class CatalogController
             'tenant'  => $tenant,
             'section' => $section,
             'promos'  => Promotion::byTenant((int) $tenant['id']),
-            'similar' => Tenant::similar($tenant),
+            'similar' => Tenant::similar($tenant, 4, $related),
+            'similarRelated' => $related,
         ], [
             'title'       => $tenant['seo_title'] ?: $tenant['title'] . ' — ' . mb_strtolower($section['title']) . ', ' . $floor,
             'h1'          => $tenant['seo_h1'] ?: $tenant['title'],

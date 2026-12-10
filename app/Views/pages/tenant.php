@@ -1,7 +1,7 @@
 <?php
 /**
  * Карточка арендатора.
- * @var array $tenant @var array $section @var array $promos @var array $similar @var array $meta
+ * @var array $tenant @var array $section @var array $promos @var array $similar @var bool $similarRelated @var array $meta
  */
 use App\Models\Section;
 
@@ -12,7 +12,7 @@ $hours = array_filter(array_intersect_key($t['hours'], $days));
 $sameHours = $hours && count(array_unique($hours)) === 1 && count($hours) === 7;
 $site = $t['website'];
 $siteHref = $site !== '' && !preg_match('~^https?://~', $site) ? 'https://' . $site : $site;
-$socialNames = ['vk' => 'ВКонтакте', 'telegram' => 'Telegram', 'tg' => 'Telegram', 'dzen' => 'Дзен'];
+$socialNames = ['vk' => 'ВКонтакте', 'telegram' => 'Telegram', 'tg' => 'Telegram', 'max' => 'MAX', 'dzen' => 'Дзен'];
 $gallery = array_values(array_unique(array_filter(array_merge([$t['photo']], array_column($t['images'], 'image')))));
 ?>
 <div class="container page-head">
@@ -70,7 +70,7 @@ $gallery = array_values(array_unique(array_filter(array_merge([$t['photo']], arr
             <ul class="socials socials--lg tenant-info__socials">
                 <?php foreach ($t['socials'] as $code => $url): ?>
                     <?php $code = $code === 'tg' ? 'telegram' : $code; ?>
-                    <li><a class="social social--<?= e($code) ?>" href="<?= e($url) ?>" target="_blank" rel="noopener nofollow" aria-label="<?= e($socialNames[$code] ?? $code) ?>"><?= icon(in_array($code, ['vk', 'telegram', 'dzen'], true) ? $code : 'link') ?></a></li>
+                    <li><a class="social social--<?= e($code) ?>" href="<?= e($url) ?>" target="_blank" rel="noopener nofollow" aria-label="<?= e($socialNames[$code] ?? $code) ?>"><?= icon(in_array($code, ['vk', 'telegram', 'max', 'dzen'], true) ? $code : 'link') ?></a></li>
                 <?php endforeach; ?>
             </ul>
         <?php endif; ?>
@@ -95,7 +95,14 @@ $gallery = array_values(array_unique(array_filter(array_merge([$t['photo']], arr
 
 <?php if ($similar): ?>
 <section class="container section section--sm" aria-labelledby="similar-title">
-    <?= partial('partials/section-head', ['title' => $section['similar_label'] ?: 'Похожие', 'id' => 'similar-title', 'link' => [$section['all_label'] ?: 'Смотреть все', '/' . $section['code'] . '/']]) ?>
+    <?php
+    // Нет ни одного с общей категорией — «Похожие магазины» → «Другие магазины»
+    $similarTitle = $section['similar_label'] ?: 'Похожие';
+    if (empty($similarRelated)) {
+        $similarTitle = preg_replace('/^Похожие/u', 'Другие', $similarTitle);
+    }
+    ?>
+    <?= partial('partials/section-head', ['title' => $similarTitle, 'id' => 'similar-title', 'link' => [$section['all_label'] ?: 'Смотреть все', '/' . $section['code'] . '/']]) ?>
     <div class="grid catalog-grid" data-reveal-group>
         <?php foreach ($similar as $s): ?><?= partial('partials/cards/tenant', ['t' => $s, 'photo' => true]) ?><?php endforeach; ?>
     </div>

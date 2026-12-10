@@ -196,7 +196,7 @@ function shopping_center_schema(): array
             'opens'     => $open,
             'closes'    => $close,
         ]],
-        'sameAs' => array_values(array_filter([setting('social_vk'), setting('social_tg'), setting('social_dzen')])),
+        'sameAs' => array_values(array_filter([setting('social_vk'), setting('social_tg'), setting('social_max')])),
     ];
 }
 
@@ -220,6 +220,6 @@ function site_socials(): array
     return array_values(array_filter([
         ['vk', 'ВКонтакте', setting('social_vk')],
         ['telegram', 'Telegram', setting('social_tg')],
-        ['dzen', 'Дзен', setting('social_dzen')],
+        ['max', 'MAX', setting('social_max')],
     ], static fn ($s) => $s[2] !== ''));
 }

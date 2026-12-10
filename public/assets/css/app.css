@@ -397,6 +397,7 @@ a.card:hover .card__media img { transform: scale(1.03); }
 .social--vk { background: #2787F5; }
 .social--telegram { background: #29A9EB; }
 .social--dzen { background: #000; }
+.social--max { background: radial-gradient(circle at 0 100%, rgba(0, 0, 255, .45), rgba(0, 0, 255, 0) 65%), linear-gradient(74deg, #44CCFF, #5533EE 66%, #9933DD); }
 .socials--lg .social { width: 44px; height: 44px; }
 .socials--lg .social .icon { width: 22px; height: 22px; }
 .socials--light .social { width: 48px; height: 48px; background: #F3EFEA; color: var(--dark); }

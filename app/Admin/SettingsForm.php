@@ -41,7 +41,7 @@ final class SettingsForm
             'Соцсети и ссылки' => [
                 ['social_vk', 'ВКонтакте', 'url', 'col' => 'third'],
                 ['social_tg', 'Telegram', 'url', 'col' => 'third'],
-                ['social_dzen', 'Дзен', 'url', 'col' => 'third'],
+                ['social_max', 'MAX', 'url', 'col' => 'third', 'help' => 'Ссылка на канал ТРЦ в MAX'],
                 ['url_kino', 'Сайт кинотеатра', 'url', 'col' => 'half'],
                 ['url_reklama', 'Реклама в ТРЦ', 'url', 'col' => 'half'],
             ],

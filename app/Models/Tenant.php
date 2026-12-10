@@ -84,9 +84,11 @@ final class Tenant
      * чтобы при равенстве у разных магазинов были разные соседи, а не первые по алфавиту.
      * Другие точки той же сети (то же название) и повторы названий не показываются.
      * Ранжирование в PHP: арендаторов в разделе десятки, а запрос остаётся одинаковым для MySQL и SQLite.
+     * $related — есть ли среди найденных хоть один с общей категорией (иначе блок называется «Другие …»).
      */
-    public static function similar(array $tenant, int $limit = 4): array
+    public static function similar(array $tenant, int $limit = 4, ?bool &$related = null): array
     {
+        $related = false;
         $own = array_map(static fn ($c) => (int) $c['id'], $tenant['categories'] ?? []);
         $items = DB::all(
             'SELECT ' . self::COLUMNS . ' FROM tenants t JOIN sections s ON s.id = t.section_id
@@ -119,6 +121,7 @@ final class Tenant
                 continue;
             }
             $seen[$key] = true;
+            $related = $related || $t['_shared'] > 0;
             unset($t['_shared'], $t['_floor'], $t['_mix']);
             $result[] = $t;
             if (count($result) === $limit) {

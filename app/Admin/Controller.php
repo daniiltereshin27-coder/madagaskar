@@ -420,7 +420,7 @@ final class Controller
     // ------------------------------------------------------------------ настройки и одиночные страницы
 
     public const DAYS = ['mon' => 'Пн', 'tue' => 'Вт', 'wed' => 'Ср', 'thu' => 'Чт', 'fri' => 'Пт', 'sat' => 'Сб', 'sun' => 'Вс'];
-    public const SOCIALS = ['vk' => 'ВКонтакте', 'tg' => 'Telegram', 'dzen' => 'Дзен', 'ok' => 'Одноклассники', 'youtube' => 'YouTube', 'rutube' => 'Rutube'];
+    public const SOCIALS = ['vk' => 'ВКонтакте', 'tg' => 'Telegram', 'max' => 'MAX', 'dzen' => 'Дзен', 'ok' => 'Одноклассники', 'youtube' => 'YouTube', 'rutube' => 'Rutube'];
 
     /** Настройки сайта (только администратор). */
     public function settings(): string
