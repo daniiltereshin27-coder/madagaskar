@@ -21,7 +21,7 @@ final class Tenant
 
     private const FLOOR_ORDER = "CASE t.floor WHEN '1' THEN 1 WHEN '2' THEN 2 WHEN '3' THEN 3 WHEN '4' THEN 4 ELSE 5 END";
 
-    private const COLUMNS = 't.id, t.section_id, t.slug, t.title, t.floor, t.place, t.logo, t.photo, t.excerpt, t.tags, t.created_at, s.code AS section_code,
+    private const COLUMNS = 't.id, t.section_id, t.slug, t.title, t.floor, t.place, t.logo, t.photo, t.scheme_id, t.excerpt, t.tags, t.created_at, s.code AS section_code,
         (SELECT c.title FROM categories c JOIN tenant_category tc2 ON tc2.category_id = c.id WHERE tc2.tenant_id = t.id ORDER BY c.sort LIMIT 1) AS category';
 
     /**

@@ -76,7 +76,7 @@ final class Resources
                         'help' => 'Показаны категории выбранного раздела.'],
                     ['name' => 'floor', 'label' => 'Этаж', 'type' => 'select', 'required' => true, 'options' => static fn () => Section::FLOORS, 'col' => 'third'],
                     ['name' => 'place', 'label' => 'Место', 'type' => 'text', 'col' => 'third', 'help' => 'Номер помещения на схеме, например 2-14'],
-                    ['name' => 'scheme_id', 'label' => 'ID помещения в 2ГИС', 'type' => 'text', 'col' => 'third', 'help' => 'Для кнопки «Показать на схеме»'],
+                    ['name' => 'scheme_id', 'label' => 'ID организации в 2ГИС', 'type' => 'text', 'col' => 'third', 'help' => 'Номер из ссылки 2gis.ru/…/firm/НОМЕР — «Показать на схеме» сразу откроет магазин'],
                     ['group' => 'Картинки'],
                     ['name' => 'logo', 'label' => 'Логотип', 'type' => 'image', 'dir' => 'logos', 'single' => true, 'logo' => true, 'col' => 'half',
                         'help' => 'PNG или JPG от 400 px по ширине. Однотонный фон (белый или цветная плашка) убирается автоматически.'],

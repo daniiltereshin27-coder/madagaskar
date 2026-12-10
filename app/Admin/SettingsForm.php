@@ -46,8 +46,7 @@ final class SettingsForm
                 ['url_reklama', 'Реклама в ТРЦ', 'url', 'col' => 'half'],
             ],
             '2ГИС и Яндекс' => [
-                ['dgis_key', 'Ключ API 2ГИС', 'text', 'col' => 'half', 'help' => 'Для интерактивной схемы этажей'],
-                ['dgis_object_id', 'ID здания в 2ГИС', 'text', 'col' => 'half'],
+                ['dgis_object_id', 'ID комплекса в 2ГИС', 'text', 'col' => 'half', 'help' => 'Для схемы этажей в окне «Карта ТРЦ». Пусто — вместо схемы ссылка на 2ГИС.'],
                 ['metrika_id', 'Номер счётчика Яндекс Метрики', 'text', 'col' => 'half'],
                 ['webmaster_meta', 'Код подтверждения Яндекс Вебмастера', 'text', 'col' => 'half', 'help' => 'Только значение content из мета-тега yandex-verification'],
             ],

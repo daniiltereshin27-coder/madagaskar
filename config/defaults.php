@@ -11,7 +11,7 @@ return [
     'address_short'  => 'ул. Л. Комсомола, 21А',
     'geo_lat'        => '56.0983',
     'geo_lon'        => '47.2869',
-    'map_embed_src'  => '',               // src карты из Конструктора Яндекс.Карт (https://yandex.ru/map-widget/v1/?um=constructor:...)
+    'map_embed_src'  => 'https://yandex.ru/map-widget/v1/?um=constructor%3A23ee0a5164bd01ca4043711bcbabedef2829ec8814d57fb2b1067a1a8da22046&source=constructor', // карта ТРЦ из Конструктора Яндекс.Карт (как на текущем сайте)
     'phone_main'     => '8 (8352) 24-24-30',
     'phone_second'   => '8 (8352) 24-24-33',
     'email'          => 'info@madagatc.ru',
@@ -39,8 +39,7 @@ return [
     'url_kino'       => 'https://madagascarkino.ru/cheboksary',
 
     // 2ГИС (схема ТРЦ) и Яндекс
-    'dgis_key'          => '',
-    'dgis_object_id'    => '',
+    'dgis_object_id'    => '7459722538001070',  // ID комплекса для виджета схемы этажей 2ГИС (ключ API не нужен)
     'metrika_id'        => '30249687',
     'webmaster_meta'    => '',
     'yandex_maps_key'   => '',

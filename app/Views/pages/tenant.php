@@ -21,7 +21,7 @@ $gallery = array_values(array_unique(array_filter(array_merge([$t['photo']], arr
     <div class="chips-row">
         <span class="chip is-active chip--static"><?= e($floor) ?><?= $t['place'] !== '' ? ' · место ' . e($t['place']) : '' ?></span>
         <?php if ($t['floor'] !== 'park'): ?>
-            <button type="button" class="chip" data-scheme-open data-floor="<?= e($t['floor']) ?>" data-tenant="<?= e($t['title'] . ' — ' . App\Models\Tenant::location($t)) ?>"><?= icon('map-pin') ?>Посмотреть на карте ТРЦ</button>
+            <button type="button" class="chip" data-scheme-open data-floor="<?= e($t['floor']) ?>" data-firm="<?= e($t['scheme_id'] ?? '') ?>" data-tenant="<?= e($t['title'] . ' — ' . App\Models\Tenant::location($t)) ?>"><?= icon('map-pin') ?>Посмотреть на карте ТРЦ</button>
         <?php endif; ?>
         <?php if ($promos): ?>
             <a class="chip" href="#promos"><?= icon('percent') ?>Акции</a>

@@ -89,44 +89,54 @@
     });
   }
 
-  /* ---------- Окно «Схема ТРЦ» (2ГИС MapGL при наличии ключа) ---------- */
+  /* ---------- Окно «Схема ТРЦ»: виджет схемы этажей 2ГИС (без ключа API), грузится при первом открытии ---------- */
   function initScheme() {
     var dialog = document.getElementById('scheme-modal');
     if (!dialog) return;
     var floorButtons = dialog.querySelectorAll('[data-scheme-floor]');
     var tenantLine = dialog.querySelector('[data-scheme-tenant]');
     var stubTitle = dialog.querySelector('[data-scheme-stub-title]');
-    var key = dialog.getAttribute('data-dgis-key');
-    var map = null, plan = null, current = '1';
+    var box = dialog.querySelector('[data-scheme-map]');
+    var complexId = dialog.getAttribute('data-dgis-complex');
+    var widget = null, loading = false, pendingFirm = '', shownFirm = '';
 
+    // Заглушка без ID комплекса: переключатель этажей меняет только подпись
     function setFloor(floor) {
-      current = floor;
       floorButtons.forEach(function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-scheme-floor') === floor)); });
       if (stubTitle) stubTitle.textContent = floor + ' этаж';
-      if (map && plan) {
-        var idx = plan.floorLevels.findIndex(function (l) { return String(l.floorLevelName).trim() === floor; });
-        if (idx >= 0) map.setFloorPlanLevel(plan.floorPlanId, idx);
-      }
     }
-
-    function loadMap() {
-      if (!key || map) return;
-      var s = document.createElement('script');
-      s.src = 'https://mapgl.2gis.com/api/js/v1';
-      s.onload = function () {
-        var box = dialog.querySelector('[data-scheme-map]');
-        box.innerHTML = '';
-        map = new window.mapgl.Map(box, {
-          key: key, zoom: 19, center: [Number(dialog.getAttribute('data-lon')), Number(dialog.getAttribute('data-lat'))]
-        });
-        map.on('floorplanshow', function (ev) { plan = ev; setFloor(current); });
-      };
-      document.head.appendChild(s);
-    }
-
     floorButtons.forEach(function (b) {
       b.addEventListener('click', function () { setFloor(b.getAttribute('data-scheme-floor')); });
     });
+
+    // Магазин задаётся только при создании виджета (initialFirm): showFirm у виджета меняет карточку,
+    // но не переносит карту на нужный этаж — поэтому для другого магазина виджет создаётся заново.
+    function createWidget() {
+      var options = pendingFirm ? { initialFirm: pendingFirm } : {};
+      widget = window.DG.FloorsWidget.init({
+        container: box, width: '100%', height: '100%',
+        initData: { complexId: complexId, options: options }
+      });
+      shownFirm = pendingFirm;
+      pendingFirm = '';
+    }
+
+    function showScheme(firm) {
+      if (!complexId) return;
+      if (widget) {
+        if (firm && firm !== shownFirm) { widget.off(); pendingFirm = firm; createWidget(); }
+        return;
+      }
+      pendingFirm = firm;
+      if (loading) return;
+      loading = true;
+      if (window.DG && window.DG.FloorsWidget && window.DG.FloorsWidget.init) { createWidget(); return; }
+      var s = document.createElement('script');
+      s.src = 'https://floors-widget.api.2gis.ru/loader.js';
+      s.id = 'dg-floors-widget-loader'; // по этому id виджет находит адрес своих файлов
+      s.onload = createWidget;
+      document.head.appendChild(s);
+    }
 
     document.addEventListener('click', function (e) {
       var btn = e.target.closest('[data-scheme-open]');
@@ -138,7 +148,7 @@
       if (tenant) tenantLine.textContent = tenant;
       setFloor(/^[1-4]$/.test(floor) ? floor : '1');
       openModal(dialog);
-      loadMap();
+      showScheme(btn.getAttribute('data-firm') || '');
       if (window.mgGoal) window.mgGoal('open_scheme');
     });
   }

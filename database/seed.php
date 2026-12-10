@@ -117,6 +117,34 @@ $descriptions = [
 ];
 $photos = ['razgon' => '/assets/img/kids-trampoline', 'veselyy-gorodok' => '/assets/img/kids-playground'];
 
+// ID организаций в 2ГИС для схемы этажей (scripts/import/dgis.php)
+$dgis = [
+    'acoola' => '70000001023834202',
+    'askona' => '70000001030691763',
+    'baden' => '70000001006753269',
+    'chitay-gorod' => '70000001006755094',
+    'coffe-like' => '70000001034532743',
+    'coffe-like-4-etazh' => '70000001034532743',
+    'colin-s' => '7459615163924143',
+    'crockid' => '70000001032612991',
+    'don-donuts' => '70000001027670293',
+    'ekonika' => '7459615163916696',
+    'elis' => '7459615163916723',
+    'familia' => '70000001026877361',
+    'gloria-jeans' => '7459615163916732',
+    'henderson' => '7459615163919191',
+    'kari' => '7459615163917935',
+    'magnit' => '7459615163917851',
+    'mts' => '7459615163921559',
+    'ostin' => '7459615163917387',
+    'razgon' => '70000001020352162',
+    'rigla' => '70000001019017800',
+    'top-top' => '70000001023771738',
+    'tri-pingvina' => '7459615163912212',
+    'yves-rocher' => '70000001026566013',
+    'zolla' => '7459615163916719',
+];
+
 $tenants = [];
 $tenantCategory = [];
 $tenantId = [];
@@ -137,6 +165,7 @@ foreach ($list as $sectionId => $rows) {
             'place' => $place,
             'logo' => is_file(dirname(__DIR__) . "/public/uploads/logos/{$slug}.webp") ? "/uploads/logos/{$slug}.webp" : '',  // scripts/import/logos.php
             'photo' => $photo,
+            'scheme_id' => $dgis[$slug] ?? '',
             'excerpt' => '',
             'description' => $descriptions[$slug] ?? "<p>$title — {$catLower} в ТРЦ «Мадагаскар», {$floorText}. Подробное описание появится после переноса контента с текущего сайта.</p>",
             'phone' => $r[7] ?? '',

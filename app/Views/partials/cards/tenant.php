@@ -47,7 +47,7 @@ $floor = Section::floorLabel((string) $t['floor']);
                     <a class="over tenant-card__link" href="<?= e($url) ?>#promos"><?= icon('percent', 'icon-sm') ?>Акции</a>
                 <?php endif; ?>
                 <?php if ($t['floor'] !== 'park'): ?>
-                    <button type="button" class="over tenant-card__link" data-scheme-open data-floor="<?= e($t['floor']) ?>"
+                    <button type="button" class="over tenant-card__link" data-scheme-open data-floor="<?= e($t['floor']) ?>" data-firm="<?= e($t['scheme_id'] ?? '') ?>"
                             data-tenant="<?= e($t['title'] . ' — ' . Tenant::location($t)) ?>"><?= icon('map-pin', 'icon-sm') ?><span class="hide-sm">Показать на схеме</span><span class="show-sm">На схеме</span></button>
                 <?php endif; ?>
             </div>
