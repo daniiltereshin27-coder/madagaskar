@@ -595,14 +595,16 @@ body.is-locked { overflow: hidden; }
    ===================================================================== */
 .hero-wrap { padding-top: 12px; }
 @media (min-width: 1024px) { .hero-wrap { padding-top: 16px; max-width: calc(1408px + var(--gutter) * 2); } }
-.hero { position: relative; height: 560px; border-radius: var(--radius-block); overflow: hidden; background: #2A2522; isolation: isolate; }
+.hero { position: relative; height: clamp(440px, calc((100vw - var(--gutter) * 2) * 1.4), 520px); border-radius: var(--radius-block); overflow: hidden; background: #2A2522; isolation: isolate; }
 @media (min-width: 768px) { .hero { height: 520px; } }
 @media (min-width: 1024px) { .hero { height: clamp(460px, 34vw, 560px); } }
 .hero__track { position: absolute; inset: 0; }
 .hero__slide { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity .6s var(--ease), visibility 0s .6s; }
 .hero__slide.is-active { opacity: 1; visibility: visible; transition: opacity .6s var(--ease); z-index: 1; }
 .hero__slide > a { display: block; height: 100%; }
-.hero__media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% center; }
+.hero__media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+/* Телефоны: кадр 2.33:1 в узком блоке — высота от ширины экрана, чтобы бабочка (≈26% ширины кадра) помещалась целиком */
+@media (max-width: 767px) { .hero__slide:first-child .hero__media { object-position: 38% 40%; } }
 .hero__slide--banner .hero__media { object-position: left center; }
 .hero__media--mobile { display: block; }
 .hero__media--desktop { display: none; }
@@ -622,6 +624,7 @@ body.is-locked { overflow: hidden; }
 @media (min-width: 768px) and (max-width: 1023px) { .hero__content { left: auto; right: 28px; top: 32px; width: 46%; } }
 @media (min-width: 1024px) and (max-width: 1279px) { .hero .hero__title { font-size: 38px; line-height: 46px; } .hero__content { top: 36px; } }
 .hero__title { font: 800 30px/36px var(--font-head); letter-spacing: -.02em; text-wrap: balance; }
+@media (max-width: 359px) { .hero__title { font-size: 25px; line-height: 31px; } .hero__subtitle { font-size: 15px; line-height: 21px; } }
 @media (min-width: 1024px) { .hero__title { font-size: 48px; line-height: 56px; } }
 .hero__subtitle { font-size: 17px; line-height: 24px; opacity: .92; max-width: 440px; }
 @media (min-width: 1024px) { .hero__subtitle { font-size: 20px; line-height: 28px; } }

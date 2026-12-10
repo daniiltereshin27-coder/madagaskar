@@ -28,7 +28,7 @@ $slideCount = 1 + count($slides);
         <div class="hero__track">
             <div class="hero__slide is-active" role="group" aria-roledescription="slide" aria-label="1 из <?= $slideCount ?>">
                 <?= picture($poster, '', '100vw', ['class' => 'hero__media', 'loading' => 'eager', 'fetchpriority' => 'high']) ?>
-                <video class="hero__media hero__video" muted loop playsinline preload="none" aria-hidden="true"
+                <video class="hero__media hero__video" autoplay muted loop playsinline preload="none" aria-hidden="true" poster="<?= e($poster) ?>-1920.webp"
                        data-src-webm="<?= e(setting('hero_video_webm')) ?>" data-src-mp4="<?= e(setting('hero_video_mp4')) ?>"></video>
                 <div class="hero__content">
                     <p class="hero__title"><?= typo(setting('hero_title')) ?></p>
@@ -55,7 +55,7 @@ $slideCount = 1 + count($slides);
         <form class="hero__search" action="/search/" method="get" role="search">
             <label class="visually-hidden" for="hero-q">Поиск</label>
             <?= icon('search', 'hero__search-icon') ?>
-            <input id="hero-q" class="hero__search-input" type="search" name="q" placeholder="Найти магазин, кафе или развлечение" required minlength="2" autocomplete="off">
+            <input id="hero-q" class="hero__search-input" type="search" name="q" placeholder="Найти магазин, кафе или акцию" required minlength="2" autocomplete="off">
             <button class="hero__search-btn" type="submit" aria-label="Найти"><?= icon('search') ?></button>
         </form>
 

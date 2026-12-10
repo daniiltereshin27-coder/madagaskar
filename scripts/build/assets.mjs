@@ -123,7 +123,7 @@ function video() {
   }
   const out = path.join(PUB, 'assets/video');
   mkdir(out);
-  const scale = 'scale=1600:-2:flags=lanczos,format=yuv420p';
+  const scale = 'scale=1920:-2:flags=lanczos,setsar=1,format=yuv420p';
   const run = (args) => execFileSync(ffmpeg, ['-y', '-hide_banner', '-loglevel', 'error', ...args], { stdio: 'inherit' });
   run(['-i', src, '-an', '-vf', scale, '-c:v', 'libx264', '-profile:v', 'high', '-preset', 'slow', '-crf', '26',
     '-movflags', '+faststart', path.join(out, 'hero-butterfly.mp4')]);
