@@ -318,7 +318,9 @@ final class Controller
         foreach ($fields as $f) {
             if (($f['type'] === 'image' || $f['type'] === 'file') && Uploads::has($f['name'])) {
                 $file = Uploads::take($f['name']);
-                if ($f['type'] === 'image') {
+                if ($f['type'] === 'image' && !empty($f['logo'])) {
+                    $data[$f['name']] = Uploads::logo($file);
+                } elseif ($f['type'] === 'image') {
                     $base = Uploads::image($file, $f['dir']);
                     $data[$f['name']] = !empty($f['single']) ? Uploads::preview($base) : $base;
                 } else {

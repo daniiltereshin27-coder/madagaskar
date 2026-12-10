@@ -118,6 +118,26 @@ final class Uploads
         return $base;
     }
 
+    /**
+     * Логотип: оригинал сохраняется, рядом — WebP без фона и пустых полей (см. Logo).
+     * Возвращает путь к WebP: /uploads/logos/acoola-3f9a1c.webp
+     */
+    public static function logo(array $file): string
+    {
+        self::checkError($file);
+        $info = @getimagesize($file['tmp_name']);
+        if (!$info || !isset(self::IMAGE_TYPES[$info[2]])) {
+            throw new RuntimeException('Логотип — картинка JPG, PNG, WebP или GIF: «' . $file['name'] . '».');
+        }
+        [$abs, $base] = self::target('logos', $file['name']);
+        $original = $abs . '.' . self::IMAGE_TYPES[$info[2]];
+        if (!move_uploaded_file($file['tmp_name'], $original)) {
+            copy($file['tmp_name'], $original);
+        }
+        Logo::process($original, $abs . '.webp');
+        return $base . '.webp';
+    }
+
     /** Документ или видео без обработки. Возвращает публичный путь к файлу. */
     public static function file(array $file, string $dir, array $allowed): string
     {
