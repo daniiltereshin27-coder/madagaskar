@@ -89,7 +89,13 @@
     });
   }
 
-  /* ---------- Окно «Схема ТРЦ»: виджет схемы этажей 2ГИС (без ключа API), грузится при первом открытии ---------- */
+  /* ---------- Окно «Схема ТРЦ»: виджет схемы этажей 2ГИС (без ключа API) ----------
+     Как на текущем сайте: магазин отмечается только при создании виджета (options.initialFirm) — команды
+     showFirm/focusOnFirm меняют карточку или камеру, но не ставят метку. Поэтому для каждого магазина свой
+     виджет, и создаётся он заранее: на странице арендатора — сразу после загрузки, на остальных — когда
+     курсор или палец оказывается на кнопке «на схеме». Скрытый виджет не может навести камеру на магазин,
+     поэтому при первом показе его iframe перезагружается (файлы уже в кэше — это быстро; так же работает
+     всплывающее окно на текущем сайте). Уже показанные виджеты переиспользуются. */
   function initScheme() {
     var dialog = document.getElementById('scheme-modal');
     if (!dialog) return;
@@ -98,7 +104,10 @@
     var stubTitle = dialog.querySelector('[data-scheme-stub-title]');
     var box = dialog.querySelector('[data-scheme-map]');
     var complexId = dialog.getAttribute('data-dgis-complex');
-    var widget = null, loading = false, pendingFirm = '', shownFirm = '';
+    var MAX_WIDGETS = 4;
+    var widgets = {};   // ID магазина ('' — общая схема) → обёртка с iframe виджета
+    var order = [];     // порядок создания — лишние удаляются, начиная со старых
+    var queue = [], loaderState = 0; // 0 — не грузили, 1 — грузится, 2 — готов
 
     // Заглушка без ID комплекса: переключатель этажей меняет только подпись
     function setFloor(floor) {
@@ -109,34 +118,68 @@
       b.addEventListener('click', function () { setFloor(b.getAttribute('data-scheme-floor')); });
     });
 
-    // Магазин задаётся только при создании виджета (initialFirm): showFirm у виджета меняет карточку,
-    // но не переносит карту на нужный этаж — поэтому для другого магазина виджет создаётся заново.
-    function createWidget() {
-      var options = pendingFirm ? { initialFirm: pendingFirm } : {};
-      widget = window.DG.FloorsWidget.init({
-        container: box, width: '100%', height: '100%',
-        initData: { complexId: complexId, options: options }
-      });
-      shownFirm = pendingFirm;
-      pendingFirm = '';
-    }
-
-    function showScheme(firm) {
-      if (!complexId) return;
-      if (widget) {
-        if (firm && firm !== shownFirm) { widget.off(); pendingFirm = firm; createWidget(); }
-        return;
-      }
-      pendingFirm = firm;
-      if (loading) return;
-      loading = true;
-      if (window.DG && window.DG.FloorsWidget && window.DG.FloorsWidget.init) { createWidget(); return; }
+    function withLoader(fn) {
+      if (loaderState === 2) { fn(); return; }
+      queue.push(fn);
+      if (loaderState === 1) return;
+      loaderState = 1;
       var s = document.createElement('script');
       s.src = 'https://floors-widget.api.2gis.ru/loader.js';
       s.id = 'dg-floors-widget-loader'; // по этому id виджет находит адрес своих файлов
-      s.onload = createWidget;
+      s.onload = function () { loaderState = 2; queue.splice(0).forEach(function (f) { f(); }); };
+      s.onerror = function () { loaderState = 0; queue.length = 0; };
       document.head.appendChild(s);
     }
+
+    function prepare(firm, active) {
+      if (!complexId) return;
+      if (widgets[firm]) { if (active) activate(firm); return; }
+      var wrap = document.createElement('div');
+      wrap.className = 'scheme__widget';
+      wrap.hidden = !active;
+      widgets[firm] = wrap;
+      order.push(firm);
+      box.appendChild(wrap);
+      withLoader(function () {
+        if (!wrap.parentNode) return;
+        window.DG.FloorsWidget.init({
+          container: wrap, width: '100%', height: '100%',
+          initData: { complexId: complexId, options: firm ? { initialFirm: firm } : {} }
+        });
+        if (!wrap.hidden && dialog.open) wrap.setAttribute('data-shown', '');
+      });
+      while (order.length > MAX_WIDGETS) {
+        var old = order.shift();
+        if (widgets[old] && widgets[old].hidden) { widgets[old].remove(); delete widgets[old]; } else { order.push(old); break; }
+      }
+      if (active) activate(firm);
+    }
+
+    function activate(firm) {
+      Object.keys(widgets).forEach(function (k) { widgets[k].hidden = k !== firm; });
+      var wrap = widgets[firm], frame = wrap.querySelector('iframe');
+      if (frame && !wrap.hasAttribute('data-shown')) {
+        wrap.setAttribute('data-shown', '');
+        frame.src = frame.src; // виджет заново пришлёт «ready» и получит initData уже в видимом окне
+      }
+    }
+
+    function firmOf(btn) { return btn.getAttribute('data-firm') || ''; }
+
+    // Заранее — на странице арендатора сразу после загрузки страницы
+    var preload = document.querySelector('[data-scheme-open][data-scheme-preload]');
+    if (preload && complexId) {
+      var start = function () { prepare(firmOf(preload), false); };
+      if (document.readyState === 'complete') setTimeout(start, 300);
+      else window.addEventListener('load', function () { setTimeout(start, 300); });
+    }
+    // …и на любой странице — как только пользователь потянулся к кнопке
+    ['pointerover', 'touchstart', 'focusin'].forEach(function (type) {
+      document.addEventListener(type, function (e) {
+        var btn = e.target.closest && e.target.closest('[data-scheme-open]');
+        if (btn) prepare(firmOf(btn), false);
+      }, { passive: true });
+    });
 
     document.addEventListener('click', function (e) {
       var btn = e.target.closest('[data-scheme-open]');
@@ -148,7 +191,7 @@
       if (tenant) tenantLine.textContent = tenant;
       setFloor(/^[1-4]$/.test(floor) ? floor : '1');
       openModal(dialog);
-      showScheme(btn.getAttribute('data-firm') || '');
+      prepare(firmOf(btn), true);
       if (window.mgGoal) window.mgGoal('open_scheme');
     });
   }
