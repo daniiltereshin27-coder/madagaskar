@@ -153,12 +153,16 @@
     var index = 0, timer = null, hover = false, paused = reduceMotion;
     if (paused) root.classList.add('is-paused');
 
-    // Фоновое видео: грузим после первого рендера, на мобильных и при reduced motion — только постер
-    var video = root.querySelector('.hero__video');
-    var allowVideo = video && !reduceMotion && window.matchMedia('(min-width: 768px)').matches &&
+    // Фоновое видео (первый слайд и его копия с текстом): грузим после первого рендера, ролик слайда — при первом показе;
+    // играет только видимый. На мобильных и при reduced motion — только постер.
+    var videos = root.querySelectorAll('.hero__video');
+    var allowVideo = videos.length > 0 && !reduceMotion && window.matchMedia('(min-width: 768px)').matches &&
       !(navigator.connection && navigator.connection.saveData);
-    if (allowVideo) {
-      window.addEventListener('load', function () {
+    var pageLoaded = false;
+    function startVideo(slide) {
+      var video = slide && slide.querySelector('.hero__video');
+      if (!video || !allowVideo || !pageLoaded) return;
+      if (!video.querySelector('source')) {
         [['webm', 'video/webm'], ['mp4', 'video/mp4']].forEach(function (s) {
           var src = video.getAttribute('data-src-' + s[0]);
           if (!src) return;
@@ -168,9 +172,12 @@
         });
         video.load();
         video.addEventListener('playing', function () { video.classList.add('is-playing'); }, { once: true });
-        var p = video.play();
-        if (p && p.catch) p.catch(function () {});
-      });
+      }
+      var p = video.play();
+      if (p && p.catch) p.catch(function () {});
+    }
+    if (allowVideo) {
+      window.addEventListener('load', function () { pageLoaded = true; startVideo(slides[index]); });
     }
 
     function go(i) {
@@ -186,7 +193,8 @@
         d.classList.toggle('is-active', n === index);
         if (n === index) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current');
       });
-      if (video && allowVideo) { if (index === 0) video.play().catch(function () {}); else video.pause(); }
+      videos.forEach(function (v) { if (!slides[index].contains(v)) v.pause(); });
+      startVideo(slides[index]);
       schedule();
     }
     function schedule() {

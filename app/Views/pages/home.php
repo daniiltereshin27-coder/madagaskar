@@ -18,7 +18,10 @@ $quick = [
     ['Мероприятия', '/events/', 'party-popper', 'peach'],
 ];
 $floorTones = ['1' => 'peach', '2' => 'mint', '3' => 'lavender', '4' => 'sky'];
-$slideCount = 1 + count($slides);
+// Второй слайд — копия первого с текстом и кнопкой (если текст задан в админке)
+$textSlide = setting('hero_title') !== '' || setting('hero_button') !== '';
+$bannerOffset = 1 + (int) $textSlide;
+$slideCount = $bannerOffset + count($slides);
 ?>
 <h1 class="visually-hidden"><?= typo($meta['h1']) ?></h1>
 
@@ -31,8 +34,26 @@ $slideCount = 1 + count($slides);
                 <video class="hero__media hero__video" autoplay muted loop playsinline preload="none" aria-hidden="true" poster="<?= e($poster) ?>-1920.webp"
                        data-src-webm="<?= e(setting('hero_video_webm')) ?>" data-src-mp4="<?= e(setting('hero_video_mp4')) ?>"></video>
             </div>
+            <?php if ($textSlide): ?>
+                <div class="hero__slide hero__slide--text" role="group" aria-roledescription="slide" aria-label="2 из <?= $slideCount ?>" aria-hidden="true">
+                    <?= picture($poster, '', '100vw', ['class' => 'hero__media']) ?>
+                    <video class="hero__media hero__video" muted loop playsinline preload="none" aria-hidden="true" poster="<?= e($poster) ?>-1920.webp"
+                           data-src-webm="<?= e(setting('hero_video_webm')) ?>" data-src-mp4="<?= e(setting('hero_video_mp4')) ?>"></video>
+                    <div class="hero__content">
+                        <?php if (setting('hero_title') !== ''): ?>
+                            <p class="hero__title"><?= typo(setting('hero_title')) ?></p>
+                        <?php endif; ?>
+                        <?php if (setting('hero_subtitle') !== ''): ?>
+                            <p class="hero__subtitle"><?= typo(setting('hero_subtitle')) ?></p>
+                        <?php endif; ?>
+                        <?php if (setting('hero_button') !== ''): ?>
+                            <a class="btn btn--lg" href="<?= e(setting('hero_link') ?: '/promotions/') ?>" tabindex="-1"><?= e(setting('hero_button')) ?></a>
+                        <?php endif; ?>
+                    </div>
+                </div>
+            <?php endif; ?>
             <?php foreach ($slides as $i => $b): ?>
-                <div class="hero__slide hero__slide--banner" role="group" aria-roledescription="slide" aria-label="<?= $i + 2 ?> из <?= $slideCount ?>" aria-hidden="true">
+                <div class="hero__slide hero__slide--banner" role="group" aria-roledescription="slide" aria-label="<?= $i + $bannerOffset + 1 ?> из <?= $slideCount ?>" aria-hidden="true">
                     <a href="<?= e($b['link'] ?: '#') ?>" tabindex="-1">
                         <?php if ($b['image_mobile'] !== ''): ?>
                             <?= picture($b['image_mobile'], $b['title'], '100vw', ['class' => 'hero__media hero__media--mobile']) ?>
