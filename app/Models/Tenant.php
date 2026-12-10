@@ -78,32 +78,54 @@ final class Tenant
         return $t;
     }
 
-    /** Похожие: та же категория, затем тот же раздел. */
+    /**
+     * Похожие — арендаторы того же раздела (категории у разделов свои, поэтому общие категории бывают
+     * только внутри раздела). Порядок: больше общих категорий → тот же этаж → «перемешано» по паре id,
+     * чтобы при равенстве у разных магазинов были разные соседи, а не первые по алфавиту.
+     * Другие точки той же сети (то же название) и повторы названий не показываются.
+     * Ранжирование в PHP: арендаторов в разделе десятки, а запрос остаётся одинаковым для MySQL и SQLite.
+     */
     public static function similar(array $tenant, int $limit = 4): array
     {
-        $catIds = array_map(static fn ($c) => (int) $c['id'], $tenant['categories']);
-        $items = [];
-        if ($catIds) {
-            $in = implode(',', $catIds);
-            $items = DB::all(
-                'SELECT DISTINCT ' . self::COLUMNS . ' FROM tenants t JOIN sections s ON s.id = t.section_id
-                   JOIN tenant_category tc ON tc.tenant_id = t.id
-                  WHERE tc.category_id IN (' . $in . ') AND t.id <> ? AND t.active = 1
-                  ORDER BY t.sort, t.title LIMIT ' . $limit,
-                [$tenant['id']]
-            );
+        $own = array_map(static fn ($c) => (int) $c['id'], $tenant['categories'] ?? []);
+        $items = DB::all(
+            'SELECT ' . self::COLUMNS . ' FROM tenants t JOIN sections s ON s.id = t.section_id
+              WHERE t.section_id = ? AND t.active = 1 AND t.id <> ?',
+            [$tenant['section_id'], $tenant['id']]
+        );
+        if (!$items) {
+            return [];
         }
-        if (count($items) < $limit) {
-            $exclude = array_merge([(int) $tenant['id']], array_map(static fn ($t) => (int) $t['id'], $items));
-            $more = DB::all(
-                'SELECT ' . self::COLUMNS . ' FROM tenants t JOIN sections s ON s.id = t.section_id
-                  WHERE t.section_id = ? AND t.active = 1 AND t.id NOT IN (' . implode(',', $exclude) . ')
-                  ORDER BY t.sort, t.title LIMIT ' . ($limit - count($items)),
-                [$tenant['section_id']]
-            );
-            $items = array_merge($items, $more);
+
+        $cats = [];
+        $ids = implode(',', array_map(static fn ($t) => (int) $t['id'], $items));
+        foreach (DB::all("SELECT tenant_id, category_id FROM tenant_category WHERE tenant_id IN ($ids)") as $row) {
+            $cats[(int) $row['tenant_id']][] = (int) $row['category_id'];
         }
-        return self::withPromoFlag($items);
+
+        foreach ($items as &$t) {
+            $t['_shared'] = count(array_intersect($own, $cats[(int) $t['id']] ?? []));
+            $t['_floor'] = $t['floor'] === $tenant['floor'] ? 1 : 0;
+            $t['_mix'] = crc32($tenant['id'] . ':' . $t['id']);
+        }
+        unset($t);
+        usort($items, static fn ($a, $b) => [$b['_shared'], $b['_floor'], $a['_mix']] <=> [$a['_shared'], $a['_floor'], $b['_mix']]);
+
+        $seen = [mb_strtolower(trim($tenant['title'])) => true];
+        $result = [];
+        foreach ($items as $t) {
+            $key = mb_strtolower(trim($t['title']));
+            if (isset($seen[$key])) {
+                continue;
+            }
+            $seen[$key] = true;
+            unset($t['_shared'], $t['_floor'], $t['_mix']);
+            $result[] = $t;
+            if (count($result) === $limit) {
+                break;
+            }
+        }
+        return self::withPromoFlag($result);
     }
 
     /** Для табов на главной. */
