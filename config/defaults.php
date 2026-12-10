@@ -50,10 +50,6 @@ return [
     'favicon_path'   => '',
 
     // Первый экран главной
-    'hero_title'     => 'Мадагаскар — место, где хочется остаться',
-    'hero_subtitle'  => 'Магазины, кафе, кино и развлечения для всей семьи',
-    'hero_button'    => 'Смотреть акции',
-    'hero_link'      => '/promotions/',
     'hero_video_mp4' => '/assets/video/hero-butterfly.mp4',
     'hero_video_webm'=> '/assets/video/hero-butterfly.webm',
     'hero_poster'    => '/assets/img/hero-poster',

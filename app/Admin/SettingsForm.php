@@ -61,12 +61,6 @@ final class SettingsForm
     public static function hero(): array
     {
         return [
-            'Тексты' => [
-                ['hero_title', 'Заголовок', 'text'],
-                ['hero_subtitle', 'Подзаголовок', 'text'],
-                ['hero_button', 'Текст кнопки', 'text', 'col' => 'half'],
-                ['hero_link', 'Ссылка кнопки', 'text', 'col' => 'half'],
-            ],
             'Видео' => [
                 ['hero_video_mp4', 'Видео MP4', 'video', 'ext' => ['mp4'], 'col' => 'half', 'help' => 'До 10 секунд, без звука, до 8 МБ.'],
                 ['hero_video_webm', 'Видео WebM', 'video', 'ext' => ['webm'], 'col' => 'half', 'help' => 'Тот же ролик в WebM — он легче.'],

@@ -611,25 +611,11 @@ body.is-locked { overflow: hidden; }
 @media (min-width: 768px) { .hero__media--mobile { display: none; } .hero__media--desktop { display: block; } }
 .hero__video { opacity: 0; transition: opacity .8s; }
 .hero__video.is-playing { opacity: 1; }
+/* Лёгкое затемнение снизу — под кнопкой паузы и точками; вывеска справа в кадре не перекрывается */
 .hero__slide:first-child::after {
   content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
-  background: linear-gradient(180deg, rgba(20, 14, 10, .55) 0%, rgba(20, 14, 10, 0) 45%, rgba(20, 14, 10, .45) 100%);
+  background: linear-gradient(180deg, rgba(20, 14, 10, 0) 62%, rgba(20, 14, 10, .35) 100%);
 }
-@media (min-width: 768px) {
-  /* бабочка в видео — слева от центра, поэтому текст справа, на затемнении */
-  .hero__slide:first-child::after { background: linear-gradient(270deg, rgba(20, 14, 10, .66) 0%, rgba(20, 14, 10, .3) 38%, rgba(20, 14, 10, 0) 58%); }
-}
-.hero__content { position: absolute; z-index: 2; left: 20px; right: 20px; top: 28px; color: #fff; display: grid; justify-items: start; gap: 12px; }
-@media (min-width: 1024px) { .hero__content { left: auto; right: 56px; top: 48px; width: min(41%, 580px); gap: 14px; } }
-@media (min-width: 768px) and (max-width: 1023px) { .hero__content { left: auto; right: 28px; top: 32px; width: 46%; } }
-@media (min-width: 1024px) and (max-width: 1279px) { .hero .hero__title { font-size: 38px; line-height: 46px; } .hero__content { top: 36px; } }
-.hero__title { font: 800 30px/36px var(--font-head); letter-spacing: -.02em; text-wrap: balance; }
-@media (max-width: 359px) { .hero__title { font-size: 25px; line-height: 31px; } .hero__subtitle { font-size: 15px; line-height: 21px; } }
-@media (min-width: 1024px) { .hero__title { font-size: 48px; line-height: 56px; } }
-.hero__subtitle { font-size: 17px; line-height: 24px; opacity: .92; max-width: 440px; }
-@media (min-width: 1024px) { .hero__subtitle { font-size: 20px; line-height: 28px; } }
-.hero__content .btn { margin-top: 8px; }
-@media (max-width: 767px) { .hero__content .btn { min-height: 48px; padding: 12px 24px; font-size: 16px; } }
 
 .hero__search {
   position: absolute; z-index: 3; left: 12px; right: 12px; bottom: 76px; display: flex; align-items: center; gap: 8px;

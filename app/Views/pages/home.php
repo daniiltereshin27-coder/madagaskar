@@ -30,15 +30,6 @@ $slideCount = 1 + count($slides);
                 <?= picture($poster, '', '100vw', ['class' => 'hero__media', 'loading' => 'eager', 'fetchpriority' => 'high']) ?>
                 <video class="hero__media hero__video" autoplay muted loop playsinline preload="none" aria-hidden="true" poster="<?= e($poster) ?>-1920.webp"
                        data-src-webm="<?= e(setting('hero_video_webm')) ?>" data-src-mp4="<?= e(setting('hero_video_mp4')) ?>"></video>
-                <div class="hero__content">
-                    <p class="hero__title"><?= typo(setting('hero_title')) ?></p>
-                    <?php if (setting('hero_subtitle') !== ''): ?>
-                        <p class="hero__subtitle"><?= typo(setting('hero_subtitle')) ?></p>
-                    <?php endif; ?>
-                    <?php if (setting('hero_button') !== ''): ?>
-                        <a class="btn btn--lg" href="<?= e(setting('hero_link')) ?>"><?= e(setting('hero_button')) ?></a>
-                    <?php endif; ?>
-                </div>
             </div>
             <?php foreach ($slides as $i => $b): ?>
                 <div class="hero__slide hero__slide--banner" role="group" aria-roledescription="slide" aria-label="<?= $i + 2 ?> из <?= $slideCount ?>" aria-hidden="true">

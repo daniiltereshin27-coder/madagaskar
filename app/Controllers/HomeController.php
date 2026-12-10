@@ -26,7 +26,7 @@ final class HomeController
             'movies'   => Content::movies(),
         ], [
             'title'       => '',
-            'h1'          => setting('hero_title'),
+            'h1'          => 'ТРЦ «Мадагаскар» в Чебоксарах — магазины, кафе, кино и развлечения',  // скрытый H1; меняется в SEO страницы «Главная»
             'path'        => '/',
             'schema'      => [shopping_center_schema()],
             'body_class'  => 'page-home',
