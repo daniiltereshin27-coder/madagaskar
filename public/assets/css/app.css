@@ -854,7 +854,7 @@ body.is-locked { overflow: hidden; }
   .catalog-grid .tenant-card__link, .catalog-grid .tenant-card__place { font-size: 13px; }
 }
 @media (max-width: 359px) { .catalog-grid { grid-template-columns: 1fr; } }
-.tenant-card__place { margin-top: 0; font-weight: 500; margin-bottom: 4px; max-width: 100%; white-space: normal; text-align: left; }
+.tenant-card__place { margin-top: 6px; font-weight: 500; margin-bottom: 0; max-width: 100%; white-space: normal; text-align: left; }
 .tenant-card--photo { padding: 0; }
 .tenant-card--photo .card__media { aspect-ratio: 4 / 3; border-radius: 0; }
 .tenant-card--photo .tenant-card__body { padding: 14px 18px 18px; }

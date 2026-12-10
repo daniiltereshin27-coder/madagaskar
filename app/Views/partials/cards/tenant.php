@@ -32,10 +32,10 @@ $floor = Section::floorLabel((string) $t['floor']);
         </div>
     <?php endif; ?>
     <div class="tenant-card__body">
+        <h3 class="tenant-card__title"><a class="card__link" href="<?= e($url) ?>"><?= e($t['title']) ?></a></h3>
         <?php if ($full): ?>
             <span class="badge badge--neutral tenant-card__place"><?= e($floor) ?><?php if ($t['place'] !== ''): ?><span class="hide-sm"> · место</span><span class="show-sm"> ·</span> <?= e($t['place']) ?><?php endif; ?></span>
         <?php endif; ?>
-        <h3 class="tenant-card__title"><a class="card__link" href="<?= e($url) ?>"><?= e($t['title']) ?></a></h3>
         <?php if (!$full && !empty($t['category'])): ?>
             <p class="tenant-card__cat"><?= e($t['category']) ?></p>
         <?php endif; ?>
