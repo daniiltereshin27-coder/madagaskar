@@ -328,32 +328,6 @@ final class Resources
                 ],
             ],
 
-            // ---------------------------------------------------------------- Кино
-            'movies' => [
-                'title'   => 'Кино',
-                'one'     => 'фильм',
-                'table'   => 'movies',
-                'order'   => 'active DESC, sort, premiere, id',
-                'search'  => ['title', 'genre'],
-                'columns' => [
-                    ['', static fn ($r) => $thumb($r['poster'])],
-                    ['Фильм', static fn ($r) => '<b>' . e($r['title']) . '</b><small>' . e(trim($r['genre'] . ' · ' . $r['age'], ' ·')) . '</small>'],
-                    ['Премьера', static fn ($r) => $r['premiere'] ? e(ru_date($r['premiere'], true)) : '—'],
-                    ['Порядок', static fn ($r) => (string) (int) $r['sort']],
-                    ['На сайте', $onOff],
-                ],
-                'fields' => [
-                    ['name' => 'title', 'label' => 'Название', 'type' => 'text', 'required' => true],
-                    ['name' => 'genre', 'label' => 'Жанр', 'type' => 'text', 'col' => 'third'],
-                    ['name' => 'age', 'label' => 'Возраст', 'type' => 'select', 'options' => static fn () => self::AGES, 'empty' => '—', 'empty_value' => '', 'col' => 'third'],
-                    ['name' => 'premiere', 'label' => 'Премьера', 'type' => 'date', 'col' => 'third'],
-                    ['name' => 'poster', 'label' => 'Постер', 'type' => 'image', 'dir' => 'movies', 'help' => 'Вертикальный, 2:3, от 600 px по ширине.'],
-                    ['name' => 'link', 'label' => 'Ссылка на расписание / покупку билета', 'type' => 'url'],
-                    ['name' => 'sort', 'label' => 'Порядок', 'type' => 'number', 'default' => 0, 'col' => 'half'],
-                    ['name' => 'active', 'label' => 'Показывать', 'type' => 'checkbox', 'default' => 1, 'col' => 'half'],
-                ],
-            ],
-
             // ---------------------------------------------------------------- Страницы (SEO разделов и текстовые)
             'pages' => [
                 'title'   => 'Страницы и SEO',

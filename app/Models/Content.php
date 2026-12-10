@@ -26,11 +26,6 @@ final class Content
         return DB::all('SELECT * FROM home_blocks WHERE type = ? AND active = 1 ORDER BY sort, id', [$type]);
     }
 
-    public static function movies(): array
-    {
-        return DB::all('SELECT * FROM movies WHERE active = 1 ORDER BY sort, premiere, id');
-    }
-
     public static function page(string $slug): ?array
     {
         return DB::one('SELECT * FROM pages WHERE slug = ? AND active = 1', [$slug]);

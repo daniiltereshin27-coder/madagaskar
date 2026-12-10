@@ -458,45 +458,27 @@ body.is-locked { overflow: hidden; }
 .site-footer { margin-top: var(--section-gap); padding: 48px 0 32px; background: var(--dark); color: #E9E7E4; }
 @media (min-width: 1024px) { .site-footer { padding: 72px 0 40px; } }
 
-/* Подписка: бабочка с боке — фон полосы (обрезается её скруглением), а крыло над полосой — отдельный слой с той же картинкой */
-.subscribe {
-  --art-h: 150px; --art-ratio: 1.8525; --art-over: .1635;
-  position: relative; display: grid; gap: 16px; padding: calc(var(--art-h) * (1 - var(--art-over)) - 20px) 20px 24px;
-  border-radius: var(--radius-block); border: 1px solid rgba(255, 255, 255, .06);
-  background: #2D2A2D url("../img/subscribe-butterfly-m.webp") no-repeat left 0 top calc(var(--art-h) * var(--art-over) * -1) / auto var(--art-h);
+/* Верх футера: логотип слева, бабочка справа «сидит» на кромке — крыло выступает над футером
+   (верхние 16% картинки прозрачны, кроме крыла), боке растворяется в тёмном фоне маской */
+.footer-top {
+  --art-w: 200px; --art-h: calc(var(--art-w) * .54); --pad: 48px;
+  position: relative; display: flex; align-items: flex-end; min-height: calc(var(--art-h) * .8365 - var(--pad));
 }
-.subscribe__art { position: absolute; left: 0; top: calc(var(--art-h) * var(--art-over) * -1); height: var(--art-h); pointer-events: none; clip-path: inset(0 0 calc(100% - var(--art-h) * var(--art-over) - 1px) 0); }
-.subscribe__art img { width: auto; height: 100%; max-width: none; }
-.subscribe__title { position: relative; color: #fff; font-size: 24px; line-height: 30px; }
-.subscribe__form { position: relative; }
-.subscribe__row { display: grid; gap: 12px; }
-.subscribe .input { background: #F6F2ED; border-color: transparent; }
-.check--dark { color: #B9B6B1; font-size: 14px; line-height: 20px; margin-top: 12px; }
-.check--dark .check__box { background: transparent; border-color: #6B6F76; }
-.check--dark a { color: #F0A486; }
-@media (min-width: 768px) {
-  .subscribe { --art-h: 190px; padding-left: 32px; padding-right: 32px; padding-bottom: 32px; }
-  .subscribe__title { font-size: 28px; line-height: 34px; }
-  .subscribe__row { grid-template-columns: 1fr auto; }
+.footer-art {
+  position: absolute; right: -12px; top: calc(var(--pad) * -1 - var(--art-h) * .1635); width: var(--art-w); pointer-events: none;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 22%), linear-gradient(to bottom, #000 62%, transparent);
+  -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent, #000 22%), linear-gradient(to bottom, #000 62%, transparent);
+  mask-composite: intersect;
 }
-@media (min-width: 1200px) {
-  .subscribe {
-    --art-h: 200px; grid-template-columns: auto minmax(360px, 1fr); align-items: center; gap: 32px;
-    min-height: calc(var(--art-h) * (1 - var(--art-over))); padding: 24px 40px 24px calc(var(--art-h) * var(--art-ratio) - 8px);
-    background-image: url("../img/subscribe-butterfly.webp"); background-position: left bottom;
-  }
-  .subscribe__art { top: auto; bottom: 0; }
-  .subscribe__title { font-size: 26px; line-height: 32px; }
-}
-@media (min-width: 1360px) {
-  .subscribe { --art-h: 210px; gap: 40px; padding-right: 48px; }
-  .subscribe__title { font-size: 34px; line-height: 42px; }
-}
+.footer-art img { display: block; width: 100%; height: auto; }
+@media (max-width: 767px) { .footer-top { --art-w: 220px; min-height: calc(var(--art-h) * .8365 - var(--pad) + 44px); } } /* на телефоне логотип под бабочкой */
+@media (min-width: 768px) { .footer-top { --art-w: 340px; } }
+@media (min-width: 1024px) { .footer-top { --art-w: 420px; --pad: 72px; } }
 
-.footer-grid { display: grid; gap: 32px; margin-top: 48px; }
+.footer-grid { display: grid; gap: 32px; margin-top: 32px; }
 @media (min-width: 768px) { .footer-grid { grid-template-columns: 1fr 1fr; } }
 @media (min-width: 1024px) {
-  .footer-grid { grid-template-columns: 1.35fr 1fr .8fr 1.15fr; gap: 0; margin-top: 72px; }
+  .footer-grid { grid-template-columns: 1.35fr 1fr .8fr 1.15fr; gap: 0; margin-top: 48px; }
   .footer-col { padding: 0 40px; border-left: 1px solid rgba(255, 255, 255, .14); }
   .footer-col:first-child { padding-left: 0; border-left: 0; }
   .footer-col:last-child { padding-right: 0; }
@@ -794,18 +776,6 @@ body.is-locked { overflow: hidden; }
 @media (min-width: 1024px) { .greeting__lead { font-size: 19px; line-height: 28px; margin-bottom: 32px; } }
 
 /* Кино */
-.movies { grid-auto-columns: 44%; }
-@media (min-width: 768px) { .movies { grid-auto-columns: calc((100% - 2 * var(--gutter) - 72px) / 4); } }
-@media (min-width: 1024px) { .movies { grid-auto-columns: calc((100% - 16px - 96px) / 5); } }
-.movie__link { display: flex; flex-direction: column; gap: 4px; }
-.movie__poster { position: relative; display: block; aspect-ratio: 0.58; border-radius: var(--radius-card); overflow: hidden; background: #E9E3DC; margin-bottom: 10px; box-shadow: var(--shadow); }
-.movie__poster img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s var(--ease); }
-.movie__link:hover .movie__poster img { transform: scale(1.04); }
-.movie__age { position: absolute; top: 12px; right: 12px; background: rgba(255, 255, 255, .9); }
-.movie__title { font: 700 17px/22px var(--font-head); }
-@media (min-width: 1024px) { .movie__title { font-size: 20px; line-height: 26px; } }
-.movie__link:hover .movie__title { color: var(--accent); }
-.movie__meta { color: var(--muted); font-size: 15px; }
 
 /* =====================================================================
    Внутренние страницы: заголовок, каталог, арендатор

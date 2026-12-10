@@ -1,9 +1,9 @@
 <?php
 /**
  * Главная: 1 — слайдер с видео и поиском, 2 — 8 иконок, 3 — карусель баннеров, 4 — этажи, 5 — табы арендаторов,
- * 6 — «Для покупателей», 7 — «Детям», 8 — «Видеопоздравление», 9 — «Премьеры в кино», 10 — футер (в layout).
+ * 6 — «Для покупателей», 7 — «Детям», 8 — «Видеопоздравление», 9 — футер (в layout).
  * @var array $slides @var array $carousel @var array $floors @var array $tabs
- * @var array $shoppers @var array $kids @var array $movies @var array $meta
+ * @var array $shoppers @var array $kids @var array $meta
  */
 $poster = setting('hero_poster');
 $kino = setting('url_kino');
@@ -218,31 +218,3 @@ $slideCount = $bannerOffset + count($slides);
         </div>
     </div>
 </section>
-
-<!-- 9. Премьеры в кино -->
-<?php if ($movies): ?>
-<section class="container section" aria-labelledby="cinema-title">
-    <?= partial('partials/section-head', ['title' => 'Премьеры в кино', 'id' => 'cinema-title', 'link' => ['Вся афиша', $kino, true, 'click_kino']]) ?>
-    <div class="carousel" data-carousel>
-        <ul class="carousel__track movies" data-carousel-track>
-            <?php foreach ($movies as $m): ?>
-                <li class="carousel__item movie">
-                    <a class="movie__link" href="<?= e($m['link'] ?: $kino) ?>" target="_blank" rel="noopener" data-goal="click_kino">
-                        <span class="movie__poster">
-                            <?= $m['poster'] ? picture($m['poster'], 'Постер фильма «' . $m['title'] . '»', '(min-width: 1024px) 250px, 45vw') : '' ?>
-                            <?php if ($m['age'] !== ''): ?><span class="badge badge--neutral movie__age"><?= e($m['age']) ?></span><?php endif; ?>
-                        </span>
-                        <span class="movie__title"><?= e($m['title']) ?></span>
-                        <span class="movie__meta"><?= e(implode(' · ', array_filter([$m['premiere'] ? 'с ' . ru_date($m['premiere']) : '', $m['genre']]))) ?></span>
-                    </a>
-                </li>
-            <?php endforeach; ?>
-        </ul>
-        <div class="carousel__bar">
-            <span class="carousel__progress" aria-hidden="true"><span data-carousel-thumb></span></span>
-            <button type="button" class="carousel__arrow icon-btn" data-carousel-prev aria-label="Назад"><?= icon('chevron-left') ?></button>
-            <button type="button" class="carousel__arrow icon-btn" data-carousel-next aria-label="Вперёд"><?= icon('chevron-right') ?></button>
-        </div>
-    </div>
-</section>
-<?php endif; ?>

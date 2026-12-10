@@ -18,7 +18,6 @@ $menu = [
     'Контент' => [
         ['Акции', '/admin/promotions/', 'percent'],
         ['Мероприятия', '/admin/events/', 'calendar'],
-        ['Кино', '/admin/movies/', 'film'],
     ],
     'Главная' => [
         ['Первый экран', '/admin/hero/', 'play'],

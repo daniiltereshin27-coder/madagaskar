@@ -169,18 +169,6 @@ CREATE TABLE home_blocks (
     active TINYINT(1) NOT NULL DEFAULT 1
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE movies (
-    id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    title VARCHAR(255) NOT NULL,
-    poster VARCHAR(255) NOT NULL DEFAULT '',
-    genre VARCHAR(190) NOT NULL DEFAULT '',
-    age VARCHAR(8) NOT NULL DEFAULT '',
-    premiere DATE NULL,
-    link VARCHAR(255) NOT NULL DEFAULT '',
-    sort INT NOT NULL DEFAULT 0,
-    active TINYINT(1) NOT NULL DEFAULT 1
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
 -- Страница «Арендаторам»: цифры, преимущества, логотипы, галерея, контакты менеджера (JSON)
 CREATE TABLE tenant_page (
     id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,

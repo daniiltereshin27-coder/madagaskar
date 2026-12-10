@@ -1,37 +1,18 @@
 <?php
-/** Футер (тёмный): подписка, контакты, навигация, соцсети, «Задать вопрос». */
+/** Футер (тёмный): бабочка на верхней кромке, контакты, навигация, соцсети, «Задать вопрос». */
 $phones = array_values(array_filter([setting('phone_main'), setting('phone_second')]));
 ?>
 <footer class="site-footer">
     <div class="container">
-        <section class="subscribe" aria-labelledby="subscribe-title">
-            <picture class="subscribe__art" aria-hidden="true">
-                <source media="(max-width: 1199px)" srcset="/assets/img/subscribe-butterfly-m.webp">
-                <img src="/assets/img/subscribe-butterfly.webp" alt="" width="691" height="373" loading="lazy" decoding="async">
-            </picture>
-            <h2 class="subscribe__title" id="subscribe-title">Подписаться<br> на рассылку новостей</h2>
-            <form class="subscribe__form" action="/forms/subscribe/" method="post" data-form="subscribe" data-goal="form_subscribe" novalidate>
-                <?= partial('partials/forms/protect') ?>
-                <div class="subscribe__row">
-                    <label class="field field--icon is-pill subscribe__field">
-                        <span class="visually-hidden">Ваш e-mail</span>
-                        <input class="input input--pill" type="email" name="email" placeholder="Ваш e-mail" autocomplete="email" required>
-                        <?= icon('mail') ?>
-                    </label>
-                    <button class="btn" type="submit">Подписаться</button>
-                </div>
-                <label class="check check--dark">
-                    <input type="checkbox" name="consent" value="1" required>
-                    <span class="check__box"><?= icon('check') ?></span>
-                    <span>Согласен на обработку персональных данных и получение новостей. <a href="/privacy/">Политика</a></span>
-                </label>
-                <div class="form-status" role="status" hidden></div>
-            </form>
-        </section>
+        <div class="footer-top">
+            <?= partial('partials/logo', ['variant' => 'light']) ?>
+            <div class="footer-art" aria-hidden="true">
+                <img src="/assets/img/footer-butterfly.webp" alt="" width="691" height="373" loading="lazy" decoding="async">
+            </div>
+        </div>
 
         <div class="footer-grid">
             <div class="footer-col footer-col--about">
-                <?= partial('partials/logo', ['variant' => 'light']) ?>
                 <p class="footer-line"><?= icon('map-pin') ?><span><?= e(setting('address')) ?><br><a class="footer-accent" href="/contacts/#route" data-goal="click_route">Как добраться</a></span></p>
                 <p class="footer-line"><?= icon('clock') ?><span>Ежедневно с <?= e(setting('hours_open')) ?> до <?= e(setting('hours_close')) ?></span></p>
             </div>

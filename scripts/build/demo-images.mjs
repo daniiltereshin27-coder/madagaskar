@@ -35,10 +35,6 @@ add('14-events.png', S1, 'lottery-gift', [40, 450], [430, 720], 4);
 add('15-event.png', S1, 'event-winter-tale', [40, 1614], [452, 1302], 16);
 [[40, 424], [440, 818], [835, 1212], [1230, 1612]].forEach((x, i) => add('15-event.png', S1, `event-gallery-${i + 1}`, x, [1722, 2040]));
 
-// Афиши кино (макет 06)
-[[90, 564], [588, 1038], [1062, 1515], [1540, 1992], [2016, 2484]]
-  .forEach((x, i) => add('06-home-cinema.png', S2, `movie-${i + 1}`, x, [322, 1118], 16));
-
 // Арендатор (макет 11): фото магазина и похожие
 add('11-tenant-card.png', S1, 'tenant-acoola', [26, 1060], [532, 1240], 16);
 ['tenant-crockid', 'tenant-gibbon', 'tenant-chudo-detki', 'tenant-top-top']

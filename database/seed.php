@@ -252,8 +252,8 @@ $homeBlocks = [
     ['type' => 'shoppers', 'title' => 'Wi-Fi', 'text' => 'Бесплатный интернет на всех этажах', 'icon' => 'wifi', 'tone' => 'lavender', 'link' => '', 'sort' => 2],
     ['type' => 'shoppers', 'title' => 'Комната матери и ребёнка', 'text' => 'Пеленальный столик и место для кормления', 'icon' => 'baby', 'tone' => 'rose', 'link' => '', 'sort' => 3],
     ['type' => 'shoppers', 'title' => 'Банкоматы', 'text' => 'Банкоматы крупных банков на 1 этаже', 'icon' => 'banknote', 'tone' => 'mint', 'link' => '', 'sort' => 4],
-    ['type' => 'shoppers', 'title' => 'Подарочные сертификаты', 'text' => 'Сертификаты ТРЦ на любую сумму', 'icon' => 'gift', 'tone' => 'peach', 'link' => '', 'sort' => 5],
-    ['type' => 'shoppers', 'title' => 'Камера хранения', 'text' => 'Оставьте покупки и гуляйте налегке', 'icon' => 'luggage', 'tone' => 'lemon', 'link' => '', 'sort' => 6],
+    ['type' => 'shoppers', 'title' => 'Детские зоны отдыха', 'text' => 'Игровые площадки и развлечения для детей на 4 этаже', 'icon' => 'toy-brick', 'tone' => 'peach', 'link' => '/entertainment/', 'sort' => 5],
+    ['type' => 'shoppers', 'title' => 'Автомойка', 'text' => 'Автомойка S-Class прямо на парковке ТРЦ', 'icon' => 'car', 'tone' => 'lemon', 'link' => '/services/avtomoyka-s-class/', 'sort' => 6],
     ['type' => 'kids', 'title' => 'Весёлый городок — 4 этаж', 'text' => 'Лабиринты, горки и сухой бассейн. Пока дети играют, родители могут выпить кофе рядом.', 'image' => '/assets/img/kids-playground', 'link' => '/entertainment/veselyy-gorodok/', 'sort' => 1],
     ['type' => 'kids', 'title' => 'Батутный парк Razgon — 4 этаж', 'text' => 'Батуты, поролоновая яма и полоса препятствий — энергии хватит на весь день.', 'image' => '/assets/img/kids-trampoline', 'link' => '/entertainment/razgon/', 'sort' => 2],
     ['type' => 'kids', 'title' => 'Детские магазины — 2 и 3 этаж', 'text' => 'Одежда, обувь и игрушки для детей любого возраста — от первых шагов до школы.', 'image' => '/assets/img/kids-stores', 'link' => '/shops/?cat=detskaya-odezhda', 'sort' => 3],
@@ -263,16 +263,6 @@ foreach ($homeBlocks as &$b) {
     $b += ['icon' => '', 'tone' => 'peach', 'image' => '', 'active' => 1];
 }
 unset($b);
-
-// ---------- Кино ----------
-$kino = 'https://madagascarkino.ru/cheboksary';
-$movies = [
-    ['title' => 'Северный ветер', 'poster' => $img('movie-1'), 'genre' => 'Приключения', 'age' => '12+', 'premiere' => $d(11), 'link' => $kino, 'sort' => 1, 'active' => 1],
-    ['title' => 'Лисёнок Рыжик', 'poster' => $img('movie-2'), 'genre' => 'Мультфильм', 'age' => '0+', 'premiere' => $d(18), 'link' => $kino, 'sort' => 2, 'active' => 1],
-    ['title' => 'Орбита', 'poster' => $img('movie-3'), 'genre' => 'Фантастика', 'age' => '16+', 'premiere' => $d(25), 'link' => $kino, 'sort' => 3, 'active' => 1],
-    ['title' => 'Все дома', 'poster' => $img('movie-4'), 'genre' => 'Комедия', 'age' => '6+', 'premiere' => $d(27), 'link' => $kino, 'sort' => 4, 'active' => 1],
-    ['title' => 'Замок изо льда', 'poster' => $img('movie-5'), 'genre' => 'Фэнтези', 'age' => '6+', 'premiere' => $d(32), 'link' => $kino, 'sort' => 5, 'active' => 1],
-];
 
 // ---------- Страница «Арендаторам» ----------
 $tenantPage = [
@@ -343,7 +333,6 @@ return [
     'event_images' => $eventImages,
     'banners' => $banners,
     'home_blocks' => $homeBlocks,
-    'movies' => $movies,
     'tenant_page' => [['id' => 1, 'data' => json_encode($tenantPage, JSON_UNESCAPED_UNICODE)]],
     'pages' => $pages,
 ];
