@@ -458,27 +458,10 @@ body.is-locked { overflow: hidden; }
 .site-footer { margin-top: var(--section-gap); padding: 48px 0 32px; background: var(--dark); color: #E9E7E4; }
 @media (min-width: 1024px) { .site-footer { padding: 72px 0 40px; } }
 
-/* Верх футера: логотип слева, бабочка справа «сидит» на кромке — крыло выступает над футером
-   (верхние 16% картинки прозрачны, кроме крыла), боке растворяется в тёмном фоне маской */
-.footer-top {
-  --art-w: 200px; --art-h: calc(var(--art-w) * .54); --pad: 48px;
-  position: relative; display: flex; align-items: flex-end; min-height: calc(var(--art-h) * .8365 - var(--pad));
-}
-.footer-art {
-  position: absolute; right: -12px; top: calc(var(--pad) * -1 - var(--art-h) * .1635); width: var(--art-w); pointer-events: none;
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 22%), linear-gradient(to bottom, #000 62%, transparent);
-  -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent, #000 22%), linear-gradient(to bottom, #000 62%, transparent);
-  mask-composite: intersect;
-}
-.footer-art img { display: block; width: 100%; height: auto; }
-@media (max-width: 767px) { .footer-top { --art-w: 220px; min-height: calc(var(--art-h) * .8365 - var(--pad) + 44px); } } /* на телефоне логотип под бабочкой */
-@media (min-width: 768px) { .footer-top { --art-w: 340px; } }
-@media (min-width: 1024px) { .footer-top { --art-w: 420px; --pad: 72px; } }
-
-.footer-grid { display: grid; gap: 32px; margin-top: 32px; }
+.footer-grid { display: grid; gap: 32px; }
 @media (min-width: 768px) { .footer-grid { grid-template-columns: 1fr 1fr; } }
 @media (min-width: 1024px) {
-  .footer-grid { grid-template-columns: 1.35fr 1fr .8fr 1.15fr; gap: 0; margin-top: 48px; }
+  .footer-grid { grid-template-columns: 1.35fr 1fr .8fr 1.15fr; gap: 0; }
   .footer-col { padding: 0 40px; border-left: 1px solid rgba(255, 255, 255, .14); }
   .footer-col:first-child { padding-left: 0; border-left: 0; }
   .footer-col:last-child { padding-right: 0; }

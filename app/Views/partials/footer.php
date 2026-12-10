@@ -1,18 +1,12 @@
 <?php
-/** Футер (тёмный): бабочка на верхней кромке, контакты, навигация, соцсети, «Задать вопрос». */
+/** Футер (тёмный): контакты, навигация, соцсети, «Задать вопрос». */
 $phones = array_values(array_filter([setting('phone_main'), setting('phone_second')]));
 ?>
 <footer class="site-footer">
     <div class="container">
-        <div class="footer-top">
-            <?= partial('partials/logo', ['variant' => 'light']) ?>
-            <div class="footer-art" aria-hidden="true">
-                <img src="/assets/img/footer-butterfly.webp" alt="" width="691" height="373" loading="lazy" decoding="async">
-            </div>
-        </div>
-
         <div class="footer-grid">
             <div class="footer-col footer-col--about">
+                <?= partial('partials/logo', ['variant' => 'light']) ?>
                 <p class="footer-line"><?= icon('map-pin') ?><span><?= e(setting('address')) ?><br><a class="footer-accent" href="/contacts/#route" data-goal="click_route">Как добраться</a></span></p>
                 <p class="footer-line"><?= icon('clock') ?><span>Ежедневно с <?= e(setting('hours_open')) ?> до <?= e(setting('hours_close')) ?></span></p>
             </div>

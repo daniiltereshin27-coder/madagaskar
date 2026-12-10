@@ -253,7 +253,7 @@ $homeBlocks = [
     ['type' => 'shoppers', 'title' => 'Комната матери и ребёнка', 'text' => 'Пеленальный столик и место для кормления', 'icon' => 'baby', 'tone' => 'rose', 'link' => '', 'sort' => 3],
     ['type' => 'shoppers', 'title' => 'Банкоматы', 'text' => 'Банкоматы крупных банков на 1 этаже', 'icon' => 'banknote', 'tone' => 'mint', 'link' => '', 'sort' => 4],
     ['type' => 'shoppers', 'title' => 'Детские зоны отдыха', 'text' => 'Игровые площадки и развлечения для детей на 4 этаже', 'icon' => 'toy-brick', 'tone' => 'peach', 'link' => '/entertainment/', 'sort' => 5],
-    ['type' => 'shoppers', 'title' => 'Автомойка', 'text' => 'Автомойка S-Class прямо на парковке ТРЦ', 'icon' => 'car', 'tone' => 'lemon', 'link' => '/services/avtomoyka-s-class/', 'sort' => 6],
+    ['type' => 'shoppers', 'title' => 'Эксклюзивные магазины', 'text' => 'Одежда, обувь, украшения и товары для дома известных брендов', 'icon' => 'shopping-bag', 'tone' => 'lemon', 'link' => '/shops/', 'sort' => 6],
     ['type' => 'kids', 'title' => 'Весёлый городок — 4 этаж', 'text' => 'Лабиринты, горки и сухой бассейн. Пока дети играют, родители могут выпить кофе рядом.', 'image' => '/assets/img/kids-playground', 'link' => '/entertainment/veselyy-gorodok/', 'sort' => 1],
     ['type' => 'kids', 'title' => 'Батутный парк Razgon — 4 этаж', 'text' => 'Батуты, поролоновая яма и полоса препятствий — энергии хватит на весь день.', 'image' => '/assets/img/kids-trampoline', 'link' => '/entertainment/razgon/', 'sort' => 2],
     ['type' => 'kids', 'title' => 'Детские магазины — 2 и 3 этаж', 'text' => 'Одежда, обувь и игрушки для детей любого возраста — от первых шагов до школы.', 'image' => '/assets/img/kids-stores', 'link' => '/shops/?cat=detskaya-odezhda', 'sort' => 3],
