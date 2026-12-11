@@ -191,7 +191,7 @@ function shopping_center_schema(): array
         '@type'     => 'ShoppingCenter',
         'name'      => setting('site_name'),
         'url'       => base_url('/'),
-        'logo'      => base_url('/favicon.svg'),
+        'logo'      => base_url('/assets/brand/logo.svg'),
         'image'     => base_url('/assets/img/og-default.jpg'),
         'telephone' => array_values(array_filter([setting('phone_main'), setting('phone_second')])),
         'email'     => setting('email'),

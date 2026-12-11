@@ -52,7 +52,6 @@ const BRANDS = {
   telegram: '<path fill="currentColor" stroke="none" d="M20.7 4.2 2.9 11.1c-1.2.5-1.2 1.2-.2 1.5l4.6 1.4 1.8 5.4c.2.6.1.8.7.8.5 0 .7-.2 1-.5l2.2-2.1 4.6 3.4c.8.5 1.4.2 1.6-.8l3-14.2c.3-1.2-.5-1.8-1.5-1.4zM8.4 13.8l9.9-6.2c.5-.3.9-.1.5.2l-8.2 7.4-.3 3.4-1.9-4.8z"/>',
   dzen: '<path fill="currentColor" stroke="none" d="M12 2c-.1 5.2-1 7.6-2.9 8.4C7.8 11 5.9 11.9 2 12c3.9.1 5.8 1 7.1 1.6 1.9.8 2.8 3.2 2.9 8.4.1-5.2 1-7.6 2.9-8.4 1.3-.6 3.2-1.5 7.1-1.6-3.9-.1-5.8-1-7.1-1.6C13 9.6 12.1 7.2 12 2z"/>',
   max: '<path fill="currentColor" stroke="none" fill-rule="evenodd" transform="scale(.024)" d="M508.211 878.328c-75.007 0-109.864-10.95-170.453-54.75-38.325 49.275-159.686 87.783-164.979 21.9 0-49.456-10.95-91.248-23.36-136.873-14.782-56.21-31.572-118.807-31.572-209.508 0-216.626 177.754-379.597 388.357-379.597 210.785 0 375.947 171.001 375.947 381.604.707 207.346-166.595 376.118-373.94 377.224m3.103-571.585c-102.564-5.292-182.499 65.7-200.201 177.024-14.6 92.162 11.315 204.398 33.397 210.238 10.585 2.555 37.23-18.98 53.837-35.587a189.8 189.8 0 0 0 92.71 33.032c106.273 5.112 197.08-75.794 204.215-181.95 4.154-106.382-77.67-196.486-183.958-202.574Z"/>',
-  butterfly: '<path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" d="M12 7.5C10.6 4.3 7.4 2.2 4.6 2.6 2.4 2.9 2.4 6.4 4.1 9c1.1 1.6 3 2.4 5 2.3-2 .6-3.6 2.4-3.2 4.6.4 2.3 3.2 2.6 4.7.4.6-.9 1.1-2 1.4-3.2.3 1.2.8 2.3 1.4 3.2 1.5 2.2 4.3 1.9 4.7-.4.4-2.2-1.2-4-3.2-4.6 2 .1 3.9-.7 5-2.3 1.7-2.6 1.7-6.1-.5-6.4C16.6 2.2 13.4 4.3 12 7.5z"/>',
 };
 
 function icons() {
@@ -71,6 +70,16 @@ function icons() {
   for (const [name, inner] of Object.entries(BRANDS)) {
     symbols.push(`<symbol id="${name}" viewBox="0 0 24 24">${inner}</symbol>`);
   }
+  // Фирменная бабочка и надпись логотипа (векторизованы из файла клиента: scripts/build/logo.mjs)
+  const brandDir = path.join(PUB, 'assets/brand');
+  const inner = (svg) => svg.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '').replace(/<title>.*?<\/title>/, '').trim();
+  const bf = fs.readFileSync(path.join(brandDir, 'butterfly.svg'), 'utf8');
+  symbols.push(`<symbol id="butterfly" viewBox="${bf.match(/viewBox="([^"]+)"/)[1]}">${inner(bf)}</symbol>`);
+  const brand = JSON.parse(fs.readFileSync(path.join(brandDir, 'brand.json'), 'utf8'));
+  const [word, tagline] = inner(fs.readFileSync(path.join(brandDir, 'wordmark.svg'), 'utf8')).match(/<path[^>]*\/>/g);
+  const vb = `0 0 ${brand.box[0]} ${brand.box[1]}`;
+  symbols.push(`<symbol id="brand-word" viewBox="${vb}" stroke="none">${word}</symbol>`);
+  symbols.push(`<symbol id="brand-tagline" viewBox="${vb}" stroke="none">${tagline}</symbol>`);
   const sprite = `<svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">\n${symbols.join('\n')}\n</svg>\n`;
   mkdir(path.join(PUB, 'assets/icons'));
   fs.writeFileSync(path.join(PUB, 'assets/icons/sprite.svg'), sprite);
