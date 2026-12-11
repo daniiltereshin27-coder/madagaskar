@@ -7,6 +7,8 @@
 $favicon = setting('favicon_path');
 // На локальной разработке счётчик не подключаем, чтобы не портить статистику рабочего сайта
 $metrikaId = App\Core\Config::isDev() ? '' : setting('metrika_id');
+// Временное сравнение палитр (см. partials/palette-switch.php)
+$palettePreview = (bool) App\Core\Config::get('palette_preview', true);
 ?>
 <!DOCTYPE html>
 <html lang="ru">
@@ -41,6 +43,9 @@ $metrikaId = App\Core\Config::isDev() ? '' : setting('metrika_id');
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <?php endif; ?>
     <script>document.documentElement.classList.add('js')</script>
+<?php if ($palettePreview): ?>
+    <script>(function(){var p;try{p=new URLSearchParams(location.search).get('palette');if(p)localStorage.setItem('palette',p);else p=localStorage.getItem('palette')}catch(e){}if(p==='brand')document.documentElement.dataset.palette='brand'})()</script>
+<?php endif; ?>
 <?php foreach ($meta['schema'] as $schema): ?>
     <script type="application/ld+json"><?= json_encode($schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
 <?php endforeach; ?>
@@ -55,6 +60,7 @@ $metrikaId = App\Core\Config::isDev() ? '' : setting('metrika_id');
 </main>
 
 <?= partial('partials/footer') ?>
+<?= $palettePreview ? partial('partials/palette-switch') : '' ?>
 
 <script src="<?= e(asset('js/app.js')) ?>" defer></script>
 <script src="<?= e(asset('js/analytics.js')) ?>" defer></script>
