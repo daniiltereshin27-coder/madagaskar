@@ -10,11 +10,11 @@
 
 :root {
   --bg: #F6F3EF; --surface: #FFFFFF; --text: #1B1E24; --muted: #6B6F76;
-  --accent: #DA532C; --accent-hover: #C2461F; --accent-soft: #FDE6DA;
+  --accent: #E10B18; --accent-hover: #B90612; --accent-soft: #FDE2E3;
   --line: #ECE7E1; --line-strong: #DCD5CD; --dark: #1B1E24;
   --ok: #1F8A5B; --ok-soft: #DFF3EA; --wait: #C98A0B; --wait-soft: #FBF2D5; --err: #C0392B; --err-soft: #FBE4E1;
-  --peach: #FDE6DA; --lavender: #ECE6FB; --mint: #DFF3EA; --sky: #E0EEFB; --lemon: #FBF2D5; --rose: #FBE1E8;
-  --peach-ink: #DA532C; --lavender-ink: #6D4FD8; --mint-ink: #1F8A5B; --sky-ink: #2A6FB5; --lemon-ink: #C98A0B; --rose-ink: #D2385F;
+  --peach: #FDEBD9; --lavender: #EEE3F3; --mint: #E3F2DA; --sky: #DCEFF3; --lemon: #FCF3CC; --rose: #FBE0EC;
+  --peach-ink: #E2680E; --lavender-ink: #63267A; --mint-ink: #3E9A2D; --sky-ink: #14809A; --lemon-ink: #C29600; --rose-ink: #BE1368;
   --r: 14px; --r-lg: 20px; --side: 256px;
   --font-head: "Manrope", system-ui, "Segoe UI", Arial, sans-serif;
   --font-text: "Inter", system-ui, "Segoe UI", Arial, sans-serif;
@@ -225,7 +225,7 @@ textarea.adm-input { resize: vertical; line-height: 21px; }
 .prose ul, .prose ol { padding-left: 22px; }
 
 /* ---------- Вход */
-.adm--login { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: radial-gradient(1200px 600px at 80% -10%, #FDE6DA 0, transparent 60%), var(--bg); }
+.adm--login { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: radial-gradient(1200px 600px at 80% -10%, #FDE2E3 0, transparent 60%), var(--bg); }
 .adm-login { width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 20px; }
 .adm-brand--center { justify-content: center; padding: 0; }
 .adm-login__form { display: flex; flex-direction: column; gap: 16px; padding: 32px; }

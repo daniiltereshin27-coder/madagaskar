@@ -41,31 +41,32 @@
   --surface: #FFFFFF;
   --text: #1B1E24;
   --muted: #6B6F76;
-  --accent: #DA532C;
-  --accent-hover: #C2461F;
-  --accent-soft: #FDE6DA;
-  --accent-ring: rgba(218, 83, 44, .16);   /* обводка фокуса */
-  --accent-on-dark: #F07B52;               /* ссылки в тёмном подвале */
-  --accent-grad: #F59A45, #E0571E;         /* цифры на 404 */
-  --peach-2: #FFF1EA;
+  /* Акцент — красный надписи логотипа */
+  --accent: #E10B18;
+  --accent-hover: #B90612;
+  --accent-soft: #FDE2E3;
+  --accent-ring: rgba(225, 11, 24, .16);   /* обводка фокуса */
+  --accent-on-dark: #FF6B73;               /* ссылки в тёмном подвале */
+  --accent-grad: #F2414B, #C70814;         /* цифры на 404 */
+  --peach-2: #FFF5EC;
   --dark: #1B1E24;
   --line: #ECE7E1;
   --line-strong: #DCD5CD;
 
-  /* Пастельные подложки */
-  --peach: #FDE6DA;
-  --lavender: #ECE6FB;
-  --mint: #DFF3EA;
-  --sky: #E0EEFB;
-  --lemon: #FBF2D5;
-  --rose: #FBE1E8;
+  /* Пастельные подложки — цвета крыльев бабочки из логотипа */
+  --peach: #FDEBD9;
+  --lavender: #EEE3F3;
+  --mint: #E3F2DA;
+  --sky: #DCEFF3;
+  --lemon: #FCF3CC;
+  --rose: #FBE0EC;
   /* Цвет иконки на пастельной подложке */
-  --peach-ink: #DA532C;
-  --lavender-ink: #6D4FD8;
-  --mint-ink: #1F8A5B;
-  --sky-ink: #2A6FB5;
-  --lemon-ink: #C98A0B;
-  --rose-ink: #D2385F;
+  --peach-ink: #E2680E;
+  --lavender-ink: #63267A;
+  --mint-ink: #3E9A2D;
+  --sky-ink: #14809A;
+  --lemon-ink: #C29600;
+  --rose-ink: #BE1368;
 
   --radius-card: 24px;
   --radius-block: 28px;
@@ -90,23 +91,6 @@
 
   --ease: cubic-bezier(.2, .7, .2, 1);
   --header-h: 64px;
-}
-
-/* ---------- Палитра «под логотип» (сравнение: переключатель внизу страницы) ----------
-   Акцент — красный надписи логотипа, пастельные тона и иконки — цвета крыльев бабочки. */
-:root[data-palette="brand"] {
-  --accent: #E10B18;
-  --accent-hover: #B90612;
-  --accent-soft: #FDE2E3;
-  --accent-ring: rgba(225, 11, 24, .16);
-  --accent-on-dark: #FF6B73;
-  --accent-grad: #F2414B, #C70814;
-  --peach: #FDEBD9;   --peach-2: #FFF5EC;  --peach-ink: #E2680E;   /* оранжевый */
-  --lemon: #FCF3CC;   --lemon-ink: #C29600;                       /* жёлтый */
-  --mint: #E3F2DA;    --mint-ink: #3E9A2D;                        /* зелёный */
-  --sky: #DCEFF3;     --sky-ink: #14809A;                         /* бирюзовый */
-  --lavender: #EEE3F3; --lavender-ink: #63267A;                   /* фиолетовый */
-  --rose: #FBE0EC;    --rose-ink: #BE1368;                        /* пурпурный */
 }
 
 @media (min-width: 768px) {
@@ -1102,9 +1086,3 @@ a.promo-card__org:hover { color: var(--accent-hover); }
   .js .reveal { opacity: 1; transform: none; }
 }
 
-/* Переключатель палитры для сравнения (временный, config: palette_preview) */
-.palette-switch { position: fixed; left: 16px; bottom: 16px; z-index: 90; display: flex; align-items: center; gap: 4px; padding: 4px 4px 4px 14px; background: rgba(27, 30, 36, .92); color: #fff; border-radius: var(--radius-pill); box-shadow: 0 8px 24px rgba(0, 0, 0, .2); font: 600 13px/1 var(--font-text); }
-.palette-switch__label { margin-right: 6px; opacity: .7; }
-.palette-switch button { padding: 9px 14px; border: 0; border-radius: var(--radius-pill); background: transparent; color: inherit; font: inherit; cursor: pointer; }
-.palette-switch button[aria-pressed="true"] { background: #fff; color: var(--text); }
-@media (max-width: 639px) { .palette-switch { left: 8px; bottom: 8px; } .palette-switch__label { display: none; } }
