@@ -225,7 +225,15 @@
         });
         video.load();
         video.addEventListener('playing', function () { video.classList.add('is-playing'); }, { once: true });
+        // Слайд с data-until-end показывает ролик целиком и переключается, когда он закончится
+        if (slide.hasAttribute('data-until-end')) {
+          video.loop = false;
+          video.addEventListener('ended', function () {
+            if (slides[index] === slide && !paused && !hover) go(index + 1);
+          });
+        }
       }
+      if (slide.hasAttribute('data-until-end') && video.currentTime > 0) video.currentTime = 0;
       var p = video.play();
       if (p && p.catch) p.catch(function () {});
     }
@@ -252,7 +260,14 @@
     }
     function schedule() {
       clearTimeout(timer);
-      if (!paused && !hover && slides.length > 1) timer = setTimeout(function () { go(index + 1); }, delay);
+      if (paused || hover || slides.length < 2) return;
+      var wait = delay, slide = slides[index];
+      if (allowVideo && slide.hasAttribute('data-until-end')) {
+        var v = slide.querySelector('.hero__video');
+        // ждём конца ролика (событие ended), таймер — только страховка, если видео не загрузится
+        wait = v && v.ended ? 1500 : Math.max(delay, 20000);
+      }
+      timer = setTimeout(function () { go(index + 1); }, wait);
     }
 
     dots.forEach(function (d, n) { d.addEventListener('click', function () { go(n); }); });

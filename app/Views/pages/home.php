@@ -7,6 +7,8 @@
  */
 $hero = hero_media();
 $poster = $hero['poster'];
+// Ролик «Исходника» длиннее интервала автопрокрутки — слайд с ним переключается, когда ролик доиграет
+$untilEnd = hero_variant() === 'source' ? ' data-until-end' : '';
 $kino = setting('url_kino');
 $quick = [
     ['Акции', '/promotions/', 'percent', 'rose'],
@@ -30,13 +32,13 @@ $slideCount = $bannerOffset + count($slides);
 <section class="container hero-wrap" aria-label="Главное">
     <div class="hero" data-slider data-autoplay="7000" aria-roledescription="carousel">
         <div class="hero__track">
-            <div class="hero__slide is-active" role="group" aria-roledescription="slide" aria-label="1 из <?= $slideCount ?>">
+            <div class="hero__slide is-active" role="group"<?= $untilEnd ?> aria-roledescription="slide" aria-label="1 из <?= $slideCount ?>">
                 <?= picture($poster, '', '100vw', ['class' => 'hero__media', 'loading' => 'eager', 'fetchpriority' => 'high']) ?>
                 <video class="hero__media hero__video" autoplay muted loop playsinline preload="none" aria-hidden="true" poster="<?= e($poster) ?>-1920.webp"
                        data-src-webm="<?= e($hero['webm']) ?>" data-src-mp4="<?= e($hero['mp4']) ?>"></video>
             </div>
             <?php if ($textSlide): ?>
-                <div class="hero__slide hero__slide--text" role="group" aria-roledescription="slide" aria-label="2 из <?= $slideCount ?>" aria-hidden="true">
+                <div class="hero__slide hero__slide--text" role="group"<?= $untilEnd ?> aria-roledescription="slide" aria-label="2 из <?= $slideCount ?>" aria-hidden="true">
                     <?= picture($poster, '', '100vw', ['class' => 'hero__media']) ?>
                     <video class="hero__media hero__video" muted loop playsinline preload="none" aria-hidden="true" poster="<?= e($poster) ?>-1920.webp"
                            data-src-webm="<?= e($hero['webm']) ?>" data-src-mp4="<?= e($hero['mp4']) ?>"></video>
