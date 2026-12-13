@@ -19,6 +19,10 @@ use App\Core\HttpException;
 use App\Core\Router;
 use App\Controllers\ErrorController;
 
+if (App\Core\Config::get('noindex')) {
+    header('X-Robots-Tag: noindex, nofollow');  // закрыто от индексации до запуска (config.php → noindex)
+}
+
 $router = new Router();
 require ROOT . '/config/routes.php';
 

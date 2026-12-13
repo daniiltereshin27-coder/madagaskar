@@ -35,7 +35,13 @@ function typo_html(string $html): string
 
 function base_url(string $path = '/'): string
 {
-    return rtrim((string) Config::get('base_url', ''), '/') . '/' . ltrim($path, '/');
+    $base = (string) Config::get('base_url', '');
+    if ($base === '' && !empty($_SERVER['HTTP_HOST'])) {
+        // Адрес не задан в config.php — берём тот, на котором открыт сайт (удобно до привязки основного домена)
+        $https = ($_SERVER['HTTPS'] ?? '') === 'on' || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https' || ($_SERVER['SERVER_PORT'] ?? '') === '443';
+        $base = ($https ? 'https://' : 'http://') . preg_replace('/[^a-z0-9.:\-]/i', '', (string) $_SERVER['HTTP_HOST']);
+    }
+    return rtrim($base, '/') . '/' . ltrim($path, '/');
 }
 
 /** Ссылка на статический файл с версией по времени изменения (сброс кэша после выкладки). */

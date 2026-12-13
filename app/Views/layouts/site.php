@@ -16,7 +16,9 @@ $metrikaId = App\Core\Config::isDev() ? '' : setting('metrika_id');
     <title><?= e($meta['title']) ?></title>
     <meta name="description" content="<?= e($meta['description']) ?>">
     <link rel="canonical" href="<?= e($meta['canonical']) ?>">
-<?php if ($meta['robots']): ?>
+<?php if (App\Core\Config::get('noindex')): ?>
+    <meta name="robots" content="noindex, nofollow">
+<?php elseif ($meta['robots']): ?>
     <meta name="robots" content="<?= e($meta['robots']) ?>">
 <?php endif; ?>
 <?php if (setting('webmaster_meta') !== ''): ?>

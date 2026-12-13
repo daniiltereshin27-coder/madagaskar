@@ -36,3 +36,6 @@ Thumbs.db
 /Т*.md
 /*-разработка.md
 /╨в╨Ч-╤А╨░╨╖╤А╨░╨▒╨╛╤В╨║╨░.md
+
+# Сборки для хостинга (scripts/build/release.sh)
+/release/

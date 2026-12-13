@@ -8,8 +8,13 @@ return [
     // dev — показывать ошибки и страницу /_ui/; prod — только логировать
     'env' => 'prod',
 
-    // Основной адрес сайта без слеша в конце (используется в canonical, sitemap, OG)
+    // Основной адрес сайта без слеша в конце (используется в canonical, sitemap, OG).
+    // Пусто — адрес берётся из запроса (на каком домене открыт сайт). На рабочем домене лучше указать явно.
     'base_url' => 'https://madagatc.ru',
+
+    // true — сайт закрыт от индексации: robots.txt «Disallow: /», meta robots и заголовок X-Robots-Tag noindex.
+    // Перед запуском поставить false.
+    'noindex' => false,
 
     'timezone' => 'Europe/Moscow',
 
