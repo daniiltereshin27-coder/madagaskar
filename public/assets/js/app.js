@@ -325,6 +325,39 @@
         var per = Math.max(1, Math.floor((track.clientWidth - parseFloat(getComputedStyle(track).paddingLeft) * 2 + gap) / w));
         track.scrollBy({ left: dir * w * per, behavior: reduceMotion ? 'auto' : 'smooth' });
       }
+      // Перетаскивание мышкой: зажать и потянуть; после отпускания — доводка до ближайшей карточки
+      var drag = null;
+      track.addEventListener('pointerdown', function (e) {
+        if (e.pointerType !== 'mouse' || e.button !== 0 || root.classList.contains('is-static')) return;
+        drag = { x: e.clientX, left: track.scrollLeft, moved: false, id: e.pointerId };
+      });
+      track.addEventListener('pointermove', function (e) {
+        if (!drag) return;
+        var dx = e.clientX - drag.x;
+        if (!drag.moved && Math.abs(dx) < 6) return;
+        if (!drag.moved) { drag.moved = true; track.classList.add('is-dragging'); track.setPointerCapture(drag.id); }
+        track.scrollLeft = drag.left - dx;
+      });
+      function endDrag() {
+        if (!drag) return;
+        var moved = drag.moved;
+        drag = null;
+        if (!moved) return;
+        var item = track.querySelector('.carousel__item');
+        var gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+        var w = item ? item.getBoundingClientRect().width + gap : 1;
+        var target = Math.round(track.scrollLeft / w) * w;
+        track.classList.remove('is-dragging');
+        track.scrollLeft = track.scrollLeft; // фиксируем позицию до возврата прилипания
+        track.scrollTo({ left: target, behavior: reduceMotion ? 'auto' : 'smooth' });
+        // клик, которым закончилось перетаскивание, — не переход по ссылке
+        track.addEventListener('click', swallow, true);
+        setTimeout(function () { track.removeEventListener('click', swallow, true); }, 0);
+      }
+      function swallow(ev) { ev.preventDefault(); ev.stopPropagation(); }
+      track.addEventListener('pointerup', endDrag);
+      track.addEventListener('pointercancel', endDrag);
+      track.addEventListener('dragstart', function (e) { e.preventDefault(); });
       if (prev) prev.addEventListener('click', function () { step(-1); });
       if (next) next.addEventListener('click', function () { step(1); });
       track.addEventListener('scroll', update, { passive: true });

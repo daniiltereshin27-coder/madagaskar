@@ -566,7 +566,10 @@ body.is-locked { overflow: hidden; }
    ===================================================================== */
 .hero-wrap { padding-top: 12px; }
 @media (min-width: 1024px) { .hero-wrap { padding-top: 16px; max-width: calc(1408px + var(--gutter) * 2); } }
-.hero { position: relative; height: clamp(440px, calc((100vw - var(--gutter) * 2) * 1.4), 520px); border-radius: var(--radius-block); overflow: hidden; background: #2A2522; isolation: isolate; }
+.hero { position: relative; height: clamp(440px, calc((100vw - var(--gutter) * 2) * 1.4), 520px); border-radius: var(--radius-block); overflow: hidden; background: #2A2522; isolation: isolate;
+  /* Обрезка по скруглению ещё и через clip-path: при первом наведении браузер выносит видео и стрелки в отдельные слои,
+     и overflow+border-radius их на мгновение не обрезает — в углах появлялись серые уголки */
+  clip-path: inset(0 round var(--radius-block)); transform: translateZ(0); }
 @media (min-width: 768px) { .hero { height: 520px; } }
 @media (min-width: 1024px) { .hero { height: clamp(460px, 34vw, 560px); } }
 .hero__track { position: absolute; inset: 0; }
@@ -660,6 +663,11 @@ body.is-locked { overflow: hidden; }
 }
 .carousel__track::-webkit-scrollbar { display: none; }
 .carousel__item { scroll-snap-align: start; }
+/* Перетаскивание мышкой (app.js): курсор-«рука», на время перетаскивания без прилипания и выделения */
+@media (hover: hover) and (pointer: fine) { .carousel:not(.is-static) .carousel__track { cursor: grab; } }
+.carousel__track.is-dragging { cursor: grabbing; scroll-snap-type: none; scroll-behavior: auto; user-select: none; }
+.carousel__track.is-dragging a { pointer-events: none; }
+.carousel__track img { -webkit-user-drag: none; }
 @media (min-width: 768px) { .carousel__track { gap: 24px; } }
 /* Под лентой: полоса прокрутки и стрелки — ничего не перекрывает карточки */
 .carousel__bar { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
@@ -675,7 +683,8 @@ body.is-locked { overflow: hidden; }
 
 .banners { grid-auto-columns: 86%; }
 @media (min-width: 768px) { .banners { grid-auto-columns: calc((100% - 2 * var(--gutter) - 24px) / 2); } }
-@media (min-width: 1024px) { .banners { grid-auto-columns: calc((100% - 16px - 48px) / 3); } }
+/* 3 баннера ровно на ширину контейнера; следующий начинается за полем 8 px + отступом 24 px — его край не виден */
+@media (min-width: 1024px) { .banners { grid-auto-columns: calc((100% - 48px) / 3); } }
 .banner-card { display: block; aspect-ratio: 3 / 2; border-radius: var(--radius-card); overflow: hidden; box-shadow: var(--shadow); transition: transform .2s var(--ease), box-shadow .2s; }
 .banner-card img { width: 100%; height: 100%; object-fit: cover; }
 .banner-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-hover); }
