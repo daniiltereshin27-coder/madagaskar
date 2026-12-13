@@ -78,7 +78,7 @@ foreach ($m[1] as $table) {
     }
 }
 
-$sql .= "\n-- Администратор (пароль можно сменить в админке → «Мой профиль»)\n"
+$sql .= "\n-- Администратор (пароль можно сменить в админке → /admin/profile/ (ссылка с именем в меню админки))\n"
     . 'INSERT INTO users (email, name, password_hash, role, active) VALUES ('
     . $q(mb_strtolower($admin[0])) . ", 'Администратор', " . $q(password_hash($admin[1], PASSWORD_DEFAULT)) . ", 'admin', 1);\n"
     . "\nSET FOREIGN_KEY_CHECKS = 1;\n";

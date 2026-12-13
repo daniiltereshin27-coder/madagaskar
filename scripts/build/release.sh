@@ -1,21 +1,26 @@
 #!/usr/bin/env bash
-# Сборка архива для заливки на хостинг по FTP.
+# Сборка одного архива для передачи и заливки на хостинг по FTP.
 #
-#   PHP="php" bash scripts/build/release.sh
+#   PHP="php" VERSION=1.1 bash scripts/build/release.sh
 #
-# Кладёт в release/:
-#   madagatc-<дата>.zip        — файлы сайта (без исходников, node_modules, базы разработки, служебных файлов);
-#   madagatc-<дата>-install.sql — структура и контент базы для импорта через phpMyAdmin (+ администратор);
-#   доступ-<дата>.txt          — e-mail и пароль администратора (НЕ заливать на хостинг).
-# Внутри архива config/config.php рабочий: env=prod, адрес сайта из запроса, сайт закрыт от индексации,
-# доступ к базе — заполнить перед заливкой (или после, по FTP).
+# Кладёт в release/ архив madagatc-v<версия>-<дата>.zip, внутри — папка madagatc-v<версия>/:
+#   CODEX.md            — пошаговое задание: проверить локально, залить по FTP, проверить на домене;
+#   ACCESS.txt          — e-mail и пароль администратора (НЕ заливать на хостинг);
+#   madagatc/           — сайт целиком (код, картинки, видео, стили) — именно это заливается по FTP;
+#                         madagatc/database/install.sql — база для импорта через phpMyAdmin;
+#   local/madagatc.sqlite — та же база в SQLite: поднять сайт у себя без MySQL (на хостинг не заливать).
+# В madagatc/config/config.php: env=prod, адрес сайта из запроса, сайт закрыт от индексации,
+# доступ к MySQL — заполнить при заливке.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 PHP="${PHP:-php}"  # можно с ключами: PHP="php -c php.ini"
+VERSION="${VERSION:-1.1}"
 STAMP="$(date +%Y%m%d-%H%M)"
 OUT="$ROOT/release"
-BUILD="$OUT/build-$STAMP/madagatc"
+NAME="madagatc-v$VERSION"
+PKG="$OUT/build-$STAMP/$NAME"
+BUILD="$PKG/madagatc"
 mkdir -p "$BUILD"
 
 # 1. Файлы сайта
@@ -60,6 +65,13 @@ cat > "$BUILD/config/config.php" <<PHPCONF
 
 \$c['app_key'] = '$APP_KEY';
 
+// Только для проверки на своём компьютере, без MySQL (на хостинге переменная не задана — строки не действуют):
+//   MADAGATC_SQLITE=/путь/к/local/madagatc.sqlite php -S 127.0.0.1:8080 -t public public/index.php
+if (\$sqlite = getenv('MADAGATC_SQLITE')) {
+    \$c['db'] = ['dsn' => 'sqlite:' . \$sqlite, 'user' => null, 'pass' => null];
+    \$c['mail']['transport'] = 'log';  // письма — в storage/logs/mail.log, никуда не отправляются
+}
+
 return \$c;
 PHPCONF
 
@@ -82,19 +94,24 @@ done
 # 4. База и администратор
 ADMIN_EMAIL="${ADMIN_EMAIL:-admin@madagatc.ru}"
 ADMIN_PASS="$($PHP -r 'echo substr(strtr(base64_encode(random_bytes(12)), "+/=", "xyz"), 0, 16);')"
-$PHP "$ROOT/scripts/export-mysql.php" "$OUT/madagatc-$STAMP-install.sql" "--admin=$ADMIN_EMAIL:$ADMIN_PASS" "--public=$BUILD/public"
-cp "$OUT/madagatc-$STAMP-install.sql" "$BUILD/database/install.sql"
-cat > "$OUT/доступ-$STAMP.txt" <<TXT
-Вход в админку: https://<домен>/admin/
+$PHP "$ROOT/scripts/export-mysql.php" "$BUILD/database/install.sql" "--admin=$ADMIN_EMAIL:$ADMIN_PASS" "--public=$BUILD/public"
+mkdir -p "$PKG/local"
+$PHP "$ROOT/scripts/build/sqlite-from-dump.php" "$BUILD/database/install.sql" "$PKG/local/madagatc.sqlite"
+cat > "$PKG/ACCESS.txt" <<TXT
+Вход в админку сайта ТРЦ «Мадагаскар»
+Адрес: /admin/ на любом домене, где развёрнут сайт (локально — http://127.0.0.1:8080/admin/)
 E-mail: $ADMIN_EMAIL
 Пароль: $ADMIN_PASS
-Пароль лучше сменить после первого входа: «Мой профиль». Этот файл на хостинг не заливать.
+Подходит и для локальной копии (local/madagatc.sqlite), и для хостинга после импорта install.sql.
+Пароль лучше сменить после первого входа: /admin/profile/ (ссылка с именем в меню админки). Этот файл на хостинг не заливать.
 TXT
 
 # 5. Инструкция
 cp "$ROOT/scripts/build/INSTALL.txt" "$BUILD/INSTALL.txt"
+sed -e "s/{{VERSION}}/$VERSION/g" -e "s/{{DATE}}/$(date +%d.%m.%Y)/g" -e "s/{{COMMIT}}/$(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null || echo '-')/g" \
+  "$ROOT/scripts/build/CODEX.md" > "$PKG/CODEX.md"
 
 # 6. Архив
-( cd "$OUT/build-$STAMP" && tar -a -c -f "$OUT/madagatc-$STAMP.zip" madagatc )
+( cd "$OUT/build-$STAMP" && tar -a -c -f "$OUT/$NAME-$STAMP.zip" "$NAME" )
 rm -rf "$OUT/build-$STAMP"
-echo "Готово: $OUT/madagatc-$STAMP.zip"
+echo "Готово: $OUT/$NAME-$STAMP.zip"
