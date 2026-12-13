@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
+use App\Core\Config;
 use App\Core\DB;
 
 /** /sitemap.xml (разделы, страницы, арендаторы, действующие акции и мероприятия) и /robots.txt. */
@@ -35,6 +36,10 @@ final class SitemapController
     {
         header('Content-Type: text/plain; charset=utf-8');
         $host = (string) parse_url(base_url('/'), PHP_URL_HOST);
+        if (Config::get('noindex')) {
+            // Сайт закрыт от индексации (config.php → noindex): до запуска
+            return "User-agent: *\nDisallow: /\n";
+        }
         return "User-agent: *\nDisallow: /admin/\nDisallow: /forms/\nDisallow: /search/\nDisallow: /dev/\n\nHost: " . $host . "\nSitemap: " . base_url('/sitemap.xml') . "\n";
     }
 }

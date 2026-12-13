@@ -11,7 +11,6 @@ final class HomeController
 {
     public function index(): string
     {
-        $poster = hero_media()['poster'];
         return View::page('pages/home', [
             'slides'   => Content::banners('hero'),
             'carousel' => Content::banners('carousel'),
@@ -30,8 +29,7 @@ final class HomeController
             'schema'      => [shopping_center_schema()],
             'body_class'  => 'page-home',
             // Постер первого экрана — кандидат на LCP
-            'preload'     => '    <link rel="preload" as="image" href="' . e($poster) . '-1280.webp" imagesrcset="'
-                . e($poster) . '-640.webp 640w, ' . e($poster) . '-1280.webp 1280w, ' . e($poster) . '-1920.webp 1920w" imagesizes="100vw">' . "\n",
+            'preload' => poster_preload(hero_media()['poster']),
         ]);
     }
 }

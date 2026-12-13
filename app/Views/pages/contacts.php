@@ -37,10 +37,13 @@ $routeHref = 'https://yandex.ru/maps/?rtext=~' . $lat . '%2C' . $lon . '&rtt=aut
             </ul>
         </div>
     </div>
-    <div class="contacts__map" data-lazy-iframe="<?= e($mapSrc) ?>" data-title="ТРЦ «Мадагаскар» на карте">
-        <a class="contacts__map-stub" href="https://yandex.ru/maps/?pt=<?= e($lon) ?>,<?= e($lat) ?>&z=16" target="_blank" rel="noopener">
-            <?= icon('map', 'icon-lg') ?><span>Открыть карту</span>
-        </a>
+    <div class="contacts__map" data-map-src="<?= e($mapSrc) ?>" data-title="ТРЦ «Мадагаскар» на карте">
+        <div class="contacts__map-stub">
+            <button type="button" class="btn" data-map-show hidden><?= icon('map') ?>Показать карту</button>
+            <a class="btn btn--secondary btn--sm" href="https://yandex.ru/maps/?pt=<?= e($lon) ?>,<?= e($lat) ?>&z=16" target="_blank" rel="noopener">
+                Открыть в Яндекс Картах <?= icon('external-link', 'icon-sm') ?>
+            </a>
+        </div>
     </div>
 </div>
 

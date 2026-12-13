@@ -11,7 +11,7 @@ import sharp from 'sharp';
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const PUB = path.join(ROOT, 'public');
-const only = process.argv[2]; // fonts | icons | images | video — собрать только часть
+const only = process.argv[2]; // fonts | icons | images | video | responsive — собрать только часть
 
 const mkdir = (d) => fs.mkdirSync(d, { recursive: true });
 const log = (...a) => console.log('•', ...a);
@@ -23,6 +23,13 @@ function fonts() {
   const sets = { manrope: [700, 800], inter: [400, 500, 600] };
   for (const [family, weights] of Object.entries(sets)) {
     const dir = path.join(ROOT, 'node_modules/@fontsource', family, 'files');
+    const variable = path.join(ROOT, 'node_modules/@fontsource-variable', family);
+    fs.copyFileSync(path.join(variable, 'LICENSE'), path.join(out, family + '-LICENSE.txt'));
+    for (const subset of ['cyrillic', 'latin']) {
+      const prefix = family + '-' + subset;
+      fs.copyFileSync(path.join(variable, 'files', prefix + '-wght-normal.woff2'), path.join(out, prefix + '-variable.woff2'));
+    }
+    // Статические начертания используются в админке.
     for (const w of weights) {
       for (const subset of ['cyrillic', 'latin']) {
         const name = `${family}-${subset}-${w}-normal.woff2`;
@@ -173,7 +180,7 @@ async function video() {
   }
 }
 
-const tasks = { fonts, icons, images, video };
+const tasks = { fonts, icons, images, video, responsive: require('./responsive.cjs') };
 for (const [name, fn] of Object.entries(tasks)) {
   if (!only || only === name) await fn();
 }

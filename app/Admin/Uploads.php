@@ -8,13 +8,13 @@ use RuntimeException;
 
 /**
  * Загрузка файлов из админки.
- * Картинки автоматически конвертируются в WebP трёх ширин: {base}-640.webp, -1280.webp, -1920.webp
+ * Картинки автоматически конвертируются в WebP нескольких ширин
  * (меньшие исходники не растягиваются). Оригинал сохраняется рядом: {base}.jpg / .png / …
  * В базу пишется «база» пути без суффикса — её понимает helper picture().
  */
 final class Uploads
 {
-    public const WIDTHS = [640, 1280, 1920];
+    public const WIDTHS = \IMAGE_WIDTHS;
     private const MAX_IMAGE_MB = 20;
     private const QUALITY = 82;
 
@@ -62,7 +62,7 @@ final class Uploads
     }
 
     /**
-     * Картинка → WebP 640/1280/1920 + оригинал. Возвращает базу пути: /uploads/tenants/acoola-3f9a1c
+     * Картинка → WebP 640/768/1080/1280/1920 + оригинал. Возвращает базу пути: /uploads/tenants/acoola-3f9a1c
      */
     public static function image(array $file, string $dir): string
     {
@@ -163,7 +163,8 @@ final class Uploads
         if (!str_starts_with($base, '/uploads/') || str_contains($base, '..')) {
             return; // демо-картинки из /assets и чужие пути не трогаем
         }
-        foreach (['-640.webp', '-1280.webp', '-1920.webp', '.jpg', '.png', '.webp', '.gif'] as $suffix) {
+        $variants = array_map(static fn(int $w) => '-' . $w . '.webp', self::WIDTHS);
+        foreach (array_merge($variants, ['.jpg', '.png', '.webp', '.gif']) as $suffix) {
             if (is_file(PUB . $base . $suffix)) {
                 @unlink(PUB . $base . $suffix);
             }

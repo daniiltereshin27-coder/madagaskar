@@ -50,6 +50,24 @@ final class CatalogController
         ]);
     }
 
+    public function floor(array $p): string
+    {
+        $floor = $p['floor'];
+        $title = Section::floorLabel($floor);
+        $path = '/floors/' . $floor . '/';
+        $page = max(1, (int) ($_GET['page'] ?? 1));
+        $result = Tenant::paginate(null, ['floor' => $floor], $page);
+        if ($page > 1 && !$result['items']) {
+            abort(404);
+        }
+        return View::page('pages/floor', $result + compact('floor', 'page', 'path'), [
+            'title' => $title,
+            'path' => $path,
+            'robots' => 'noindex, follow',
+            'breadcrumbs' => [[$title, $path]],
+        ]);
+    }
+
     public function show(array $p): string
     {
         $tenant = Tenant::find($p['section'], $p['slug']) ?? abort(404);

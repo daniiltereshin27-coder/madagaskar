@@ -15,6 +15,7 @@ use App\Controllers\PromotionController;
 use App\Controllers\SitemapController;
 
 $router->get('/', [HomeController::class, 'index']);
+$router->get('/floors/{floor:[1-4]}/', [CatalogController::class, 'floor']);
 
 // Каталог арендаторов — один шаблон для четырёх разделов
 $router->get('/{section:shops|restaurants|entertainment|services}/', [CatalogController::class, 'index']);

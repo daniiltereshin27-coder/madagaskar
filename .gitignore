@@ -1,5 +1,9 @@
 # Локальные настройки и секреты
 /config/config.php
+/.local/
+# Экспорт для установки содержит хеш пароля администратора
+/database/install.sql
+/release/
 
 # Исходники материалов (скачиваются scripts/download-assets.sh)
 /mockups/

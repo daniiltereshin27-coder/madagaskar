@@ -23,7 +23,7 @@ $ev = $event;
 
 <article class="container detail">
     <?php if ($ev['image']): ?>
-        <div class="detail__cover"><?= picture($ev['image'], $ev['title'], '(min-width: 1280px) 1280px, 100vw', ['loading' => 'eager', 'fetchpriority' => 'high']) ?></div>
+        <div class="detail__cover"><?= picture($ev['image'], $ev['title'], '(min-width: 1328px) 1280px, (min-width: 768px) calc(100vw - 48px), calc(100vw - 32px)', ['loading' => 'eager', 'fetchpriority' => 'high']) ?></div>
     <?php endif; ?>
     <div class="detail__body">
         <div class="prose prose--wide"><?= $ev['body'] ?></div>

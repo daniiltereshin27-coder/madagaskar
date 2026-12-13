@@ -1,0 +1,9 @@
+# Если домен привязан к этой папке (а не к public/): закрываем служебные папки и отправляем всё в public/
+Options -Indexes
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(app|config|database|scripts|storage)(/|$) - [F,L]
+    RewriteRule ^(README\.md|INSTALL\.txt|\.htaccess)$ - [F,L]
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>

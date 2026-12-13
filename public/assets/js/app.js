@@ -12,10 +12,11 @@
       items.forEach(function (el) { el.classList.add('is-visible'); });
       return;
     }
-    // Каскад внутри групп [data-reveal-group]
+    // На телефоне показываем карточки чуть до входа в экран, с короткой задержкой.
+    var mobile = window.matchMedia('(max-width: 767px)').matches;
     document.querySelectorAll('[data-reveal-group]').forEach(function (group) {
       group.querySelectorAll('.reveal').forEach(function (el, i) {
-        el.style.setProperty('--delay', Math.min(i, 8) * 60 + 'ms');
+        el.style.setProperty('--delay', (mobile ? Math.min(i, 3) * 40 : Math.min(i, 8) * 60) + 'ms');
       });
     });
     var io = new IntersectionObserver(function (entries) {
@@ -25,7 +26,7 @@
           io.unobserve(entry.target);
         }
       });
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    }, { rootMargin: mobile ? '160px 0px' : '0px 0px -8% 0px', threshold: 0.08 });
     items.forEach(function (el) { io.observe(el); });
   }
 
@@ -89,13 +90,8 @@
     });
   }
 
-  /* ---------- Окно «Схема ТРЦ»: виджет схемы этажей 2ГИС (без ключа API) ----------
-     Как на текущем сайте: магазин отмечается только при создании виджета (options.initialFirm) — команды
-     showFirm/focusOnFirm меняют карточку или камеру, но не ставят метку. Поэтому для каждого магазина свой
-     виджет, и создаётся он заранее: на странице арендатора — сразу после загрузки, на остальных — когда
-     курсор или палец оказывается на кнопке «на схеме». Скрытый виджет не может навести камеру на магазин,
-     поэтому при первом показе его iframe перезагружается (файлы уже в кэше — это быстро; так же работает
-     всплывающее окно на текущем сайте). Уже показанные виджеты переиспользуются. */
+  /* 2ГИС создаём в открытом окне. initialFirm ставит метку только при создании,
+     поэтому повторно используем отдельный виджет для каждого магазина. */
   function initScheme() {
     var dialog = document.getElementById('scheme-modal');
     if (!dialog) return;
@@ -105,9 +101,9 @@
     var box = dialog.querySelector('[data-scheme-map]');
     var complexId = dialog.getAttribute('data-dgis-complex');
     var MAX_WIDGETS = 4;
-    var widgets = {};   // ID магазина ('' — общая схема) → обёртка с iframe виджета
+    var widgets = Object.create(null);   // ID магазина ('' — общая схема) → обёртка с iframe виджета
     var order = [];     // порядок создания — лишние удаляются, начиная со старых
-    var queue = [], loaderState = 0; // 0 — не грузили, 1 — грузится, 2 — готов
+    var loader, selectedFirm;
 
     // Заглушка без ID комплекса: переключатель этажей меняет только подпись
     function setFloor(floor) {
@@ -118,68 +114,41 @@
       b.addEventListener('click', function () { setFloor(b.getAttribute('data-scheme-floor')); });
     });
 
-    function withLoader(fn) {
-      if (loaderState === 2) { fn(); return; }
-      queue.push(fn);
-      if (loaderState === 1) return;
-      loaderState = 1;
-      var s = document.createElement('script');
-      s.src = 'https://floors-widget.api.2gis.ru/loader.js';
-      s.id = 'dg-floors-widget-loader'; // по этому id виджет находит адрес своих файлов
-      s.onload = function () { loaderState = 2; queue.splice(0).forEach(function (f) { f(); }); };
-      s.onerror = function () { loaderState = 0; queue.length = 0; };
-      document.head.appendChild(s);
-    }
-
-    function prepare(firm, active) {
+    function showWidget(firm) {
       if (!complexId) return;
-      if (widgets[firm]) { if (active) activate(firm); return; }
+      selectedFirm = firm;
+      if (!loader) {
+        loader = document.createElement('script');
+        loader.src = 'https://floors-widget.api.2gis.ru/loader.js';
+        loader.id = 'dg-floors-widget-loader';
+        loader.onload = function () {
+          if (dialog.open) showWidget(selectedFirm);
+        };
+        loader.onerror = function () {
+          loader.remove();
+          loader = null; // при следующем открытии можно повторить запрос
+        };
+        document.head.appendChild(loader);
+        return;
+      }
+      if (!window.DG || !window.DG.FloorsWidget) return;
+      Object.keys(widgets).forEach(function (k) { widgets[k].hidden = k !== firm; });
+      if (widgets[firm]) return;
       var wrap = document.createElement('div');
       wrap.className = 'scheme__widget';
-      wrap.hidden = !active;
+      box.appendChild(wrap);
+      window.DG.FloorsWidget.init({
+        container: wrap, width: '100%', height: '100%',
+        initData: { complexId: complexId, options: firm ? { initialFirm: firm } : {} }
+      });
       widgets[firm] = wrap;
       order.push(firm);
-      box.appendChild(wrap);
-      withLoader(function () {
-        if (!wrap.parentNode) return;
-        window.DG.FloorsWidget.init({
-          container: wrap, width: '100%', height: '100%',
-          initData: { complexId: complexId, options: firm ? { initialFirm: firm } : {} }
-        });
-        if (!wrap.hidden && dialog.open) wrap.setAttribute('data-shown', '');
-      });
-      while (order.length > MAX_WIDGETS) {
+      if (order.length > MAX_WIDGETS) {
         var old = order.shift();
-        if (widgets[old] && widgets[old].hidden) { widgets[old].remove(); delete widgets[old]; } else { order.push(old); break; }
-      }
-      if (active) activate(firm);
-    }
-
-    function activate(firm) {
-      Object.keys(widgets).forEach(function (k) { widgets[k].hidden = k !== firm; });
-      var wrap = widgets[firm], frame = wrap.querySelector('iframe');
-      if (frame && !wrap.hasAttribute('data-shown')) {
-        wrap.setAttribute('data-shown', '');
-        frame.src = frame.src; // виджет заново пришлёт «ready» и получит initData уже в видимом окне
+        widgets[old].remove();
+        delete widgets[old];
       }
     }
-
-    function firmOf(btn) { return btn.getAttribute('data-firm') || ''; }
-
-    // Заранее — на странице арендатора сразу после загрузки страницы
-    var preload = document.querySelector('[data-scheme-open][data-scheme-preload]');
-    if (preload && complexId) {
-      var start = function () { prepare(firmOf(preload), false); };
-      if (document.readyState === 'complete') setTimeout(start, 300);
-      else window.addEventListener('load', function () { setTimeout(start, 300); });
-    }
-    // …и на любой странице — как только пользователь потянулся к кнопке
-    ['pointerover', 'touchstart', 'focusin'].forEach(function (type) {
-      document.addEventListener(type, function (e) {
-        var btn = e.target.closest && e.target.closest('[data-scheme-open]');
-        if (btn) prepare(firmOf(btn), false);
-      }, { passive: true });
-    });
 
     document.addEventListener('click', function (e) {
       var btn = e.target.closest('[data-scheme-open]');
@@ -191,7 +160,7 @@
       if (tenant) tenantLine.textContent = tenant;
       setFloor(/^[1-4]$/.test(floor) ? floor : '1');
       openModal(dialog);
-      prepare(firmOf(btn), true);
+      showWidget(btn.getAttribute('data-firm') || '');
       if (window.mgGoal) window.mgGoal('open_scheme');
     });
   }
@@ -203,18 +172,21 @@
     var slides = root.querySelectorAll('.hero__slide');
     var dots = root.querySelectorAll('.hero__dot');
     var delay = Number(root.getAttribute('data-autoplay')) || 7000;
-    var index = 0, timer = null, hover = false, paused = reduceMotion;
+    var index = 0, requested = 0, timer, preloadTimer, hover = false, paused = reduceMotion;
     if (paused) root.classList.add('is-paused');
 
     // Фоновое видео (первый слайд и его копия с текстом): грузим после первого рендера, ролик слайда — при первом показе;
     // играет только видимый. На мобильных и при reduced motion — только постер.
     var videos = root.querySelectorAll('.hero__video');
-    var allowVideo = videos.length > 0 && !reduceMotion && window.matchMedia('(min-width: 768px)').matches &&
-      !(navigator.connection && navigator.connection.saveData);
-    var pageLoaded = false;
+    var network = navigator.connection;
+    var limited = network && (network.saveData || /^(slow-2g|2g|3g)$/.test(network.effectiveType) || network.downlink < 2);
+    var wide = window.matchMedia('(min-width: 768px)');
+    var play = root.querySelector('[data-video-play]');
+    var allowVideo = !reduceMotion && !limited;
+    var pageLoaded = false, inView = !('IntersectionObserver' in window);
     function startVideo(slide) {
       var video = slide && slide.querySelector('.hero__video');
-      if (!video || !allowVideo || !pageLoaded) return;
+      if (!video || !allowVideo || !wide.matches || !pageLoaded || !inView || document.hidden) return;
       if (!video.querySelector('source')) {
         [['webm', 'video/webm'], ['mp4', 'video/mp4']].forEach(function (s) {
           var src = video.getAttribute('data-src-' + s[0]);
@@ -233,17 +205,64 @@
           });
         }
       }
-      if (slide.hasAttribute('data-until-end') && video.currentTime > 0) video.currentTime = 0;
+      if (video.ended) video.currentTime = 0;
       var p = video.play();
       if (p && p.catch) p.catch(function () {});
     }
-    if (allowVideo) {
-      window.addEventListener('load', function () { pageLoaded = true; startVideo(slides[index]); });
+    function syncMedia() {
+      if (play) play.hidden = allowVideo || !wide.matches || reduceMotion;
+      if (!inView || document.hidden || !wide.matches) {
+        videos.forEach(function (video) { video.pause(); });
+      } else {
+        startVideo(slides[index]);
+      }
+      schedule();
     }
+    if (play) play.addEventListener('click', function () {
+      allowVideo = true;
+      pageLoaded = true;
+      syncMedia();
+    });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        inView = entries[0].isIntersecting;
+        syncMedia();
+      }).observe(root);
+    }
+    window.addEventListener('load', function () { pageLoaded = true; syncMedia(); });
+    if (wide.addEventListener) wide.addEventListener('change', syncMedia);
+    document.addEventListener('visibilitychange', syncMedia);
 
+    // Скрытый баннер не участвует в первой загрузке. Сохраняем предыдущий кадр
+    // до готовности нового, в том числе при нескольких быстрых свайпах подряд.
+    function prepareSlide(n) {
+      var slide = slides[n];
+      var template = slide.querySelector('template[data-slide-images]');
+      if (template) template.replaceWith(template.content);
+      return slide.querySelector('img.hero__media');
+    }
     function go(i) {
       if (slides.length < 2) return;
-      index = (i + slides.length) % slides.length;
+      var target = (i + slides.length) % slides.length;
+      clearTimeout(timer);
+      clearTimeout(preloadTimer);
+      requested = target;
+      var img = prepareSlide(target);
+      if (img && !img.naturalWidth && img.decode) {
+        img.decode().then(function () {
+          if (requested === target && index !== target) show(target);
+        }).catch(function () {
+          // Ошибка сети у баннера не должна оставлять пустой экран.
+          if (requested !== target) return;
+          requested = index;
+          schedule();
+        });
+        return;
+      }
+      show(target);
+    }
+    function show(target) {
+      index = target;
       slides.forEach(function (s, n) {
         var on = n === index;
         s.classList.toggle('is-active', on);
@@ -254,26 +273,32 @@
         d.classList.toggle('is-active', n === index);
         if (n === index) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current');
       });
-      videos.forEach(function (v) { if (!slides[index].contains(v)) v.pause(); });
+      videos.forEach(function (v) {
+        if (slides[index].contains(v)) return;
+        v.pause();
+        if (v.closest('[data-until-end]') && v.currentTime > 0) v.currentTime = 0;
+      });
       startVideo(slides[index]);
       schedule();
     }
     function schedule() {
       clearTimeout(timer);
-      if (paused || hover || slides.length < 2) return;
+      clearTimeout(preloadTimer);
+      if (paused || hover || slides.length < 2 || !inView || document.hidden) return;
       var wait = delay, slide = slides[index];
-      if (allowVideo && slide.hasAttribute('data-until-end')) {
+      if (allowVideo && wide.matches && slide.hasAttribute('data-until-end')) {
         var v = slide.querySelector('.hero__video');
         // ждём конца ролика (событие ended), таймер — только страховка, если видео не загрузится
         wait = v && v.ended ? 1500 : Math.max(delay, 20000);
       }
+      preloadTimer = setTimeout(function () { prepareSlide((index + 1) % slides.length); }, Math.max(0, wait - 1800));
       timer = setTimeout(function () { go(index + 1); }, wait);
     }
 
     dots.forEach(function (d, n) { d.addEventListener('click', function () { go(n); }); });
     var prev = root.querySelector('[data-slider-prev]'), next = root.querySelector('[data-slider-next]');
-    if (prev) prev.addEventListener('click', function () { go(index - 1); });
-    if (next) next.addEventListener('click', function () { go(index + 1); });
+    if (prev) prev.addEventListener('click', function () { go(requested - 1); });
+    if (next) next.addEventListener('click', function () { go(requested + 1); });
     var pause = root.querySelector('[data-slider-pause]');
     if (pause) pause.addEventListener('click', function () {
       paused = !paused;
@@ -292,12 +317,11 @@
     root.addEventListener('touchend', function (e) {
       if (x0 === null) return;
       var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
-      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) go(index + (dx < 0 ? 1 : -1));
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) go(requested + (dx < 0 ? 1 : -1));
       x0 = null;
     }, { passive: true });
 
-    document.addEventListener('visibilitychange', function () { if (document.hidden) clearTimeout(timer); else schedule(); });
-    schedule();
+    syncMedia();
   }
 
   /* ---------- Карусели на scroll-snap: стрелки листают на ширину видимой области ---------- */
@@ -432,25 +456,39 @@
     });
   }
 
-  /* ---------- Карта на контактах: iframe грузим, только когда блок близко к экрану ---------- */
-  function initLazyIframes() {
-    var boxes = document.querySelectorAll('[data-lazy-iframe]');
-    if (!boxes.length) return;
-    function load(box) {
-      if (box.querySelector('iframe')) return;
-      var f = document.createElement('iframe');
-      f.src = box.getAttribute('data-lazy-iframe');
-      f.title = box.getAttribute('data-title') || '';
-      f.loading = 'lazy';
-      f.allowFullscreen = true;
-      box.appendChild(f);
-    }
-    if (!('IntersectionObserver' in window)) { boxes.forEach(load); return; }
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) { if (en.isIntersecting) { load(en.target); io.unobserve(en.target); } });
-    }, { rootMargin: '200px' });
-    boxes.forEach(function (b) { io.observe(b); });
+  function initContactMap() {
+    var box = document.querySelector('[data-map-src]');
+    if (!box) return;
+    var button = box.querySelector('[data-map-show]');
+    button.hidden = false;
+    button.addEventListener('click', function () {
+      var frame = document.createElement('iframe');
+      frame.src = box.getAttribute('data-map-src');
+      frame.title = box.getAttribute('data-title');
+      frame.allowFullscreen = true;
+      box.appendChild(frame);
+      button.hidden = true;
+      box.classList.add('is-open');
+      frame.focus();
+    }, { once: true });
   }
+
+  // У нативного lazy запас до экрана может превышать высоту страницы.
+  function initNearbyImages() {
+    var templates = document.querySelectorAll('template[data-nearby-image]');
+    if (!templates.length) return;
+    function load(t) { t.replaceWith(t.content); }
+    if (!('IntersectionObserver' in window)) { templates.forEach(load); return; }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        io.unobserve(entry.target);
+        load(entry.target.querySelector('template'));
+      });
+    }, { rootMargin: '350px 0px' });
+    templates.forEach(function (t) { io.observe(t.parentElement); });
+  }
+
   /* ---------- Формы заявок (data-form): маска телефона, проверка, отправка без перезагрузки, цель Метрики ---------- */
   function formatPhone(value) {
     var d = value.replace(/\D/g, '');
@@ -530,7 +568,8 @@
     initTabs();
     initFilter();
     initFileFields();
-    initLazyIframes();
+    initContactMap();
+    initNearbyImages();
     initForms();
   });
 })();

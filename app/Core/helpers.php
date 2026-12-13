@@ -35,7 +35,13 @@ function typo_html(string $html): string
 
 function base_url(string $path = '/'): string
 {
-    return rtrim((string) Config::get('base_url', ''), '/') . '/' . ltrim($path, '/');
+    $base = (string) Config::get('base_url', '');
+    if ($base === '' && !empty($_SERVER['HTTP_HOST'])) {
+        // Адрес не задан в config.php — берём тот, на котором открыт сайт (удобно до привязки основного домена)
+        $https = ($_SERVER['HTTPS'] ?? '') === 'on' || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https' || ($_SERVER['SERVER_PORT'] ?? '') === '443';
+        $base = ($https ? 'https://' : 'http://') . preg_replace('/[^a-z0-9.:\-]/i', '', (string) $_SERVER['HTTP_HOST']);
+    }
+    return rtrim($base, '/') . '/' . ltrim($path, '/');
 }
 
 /** Ссылка на статический файл с версией по времени изменения (сброс кэша после выкладки). */
@@ -49,6 +55,10 @@ function asset(string $path): string
 /** Иконка из SVG-спрайта (Lucide + соцсети). */
 function icon(string $name, string $class = '', string $label = ''): string
 {
+    // В WebKit градиенты внутри внешнего <use> могут не отрисоваться.
+    if ($name === 'butterfly') {
+        return '<img class="icon brand-mark ' . e($class) . '" src="' . e(asset('brand/butterfly.svg')) . '" alt="' . e($label) . '">';
+    }
     $aria = $label !== '' ? 'role="img" aria-label="' . e($label) . '"' : 'aria-hidden="true"';
     return '<svg class="icon ' . e($class) . '" ' . $aria . '><use href="' . e(asset('icons/sprite.svg')) . '#' . e($name) . '"></use></svg>';
 }
@@ -145,32 +155,96 @@ function ru_date_range(?string $from, string $to): string
     return ru_date($from) . ' – ' . ru_date($to);
 }
 
+const IMAGE_WIDTHS = [640, 768, 1080, 1280, 1920];
+
 /**
- * Адаптивная картинка WebP: ожидает файлы {base}-640.webp, {base}-1280.webp, {base}-1920.webp
+ * Адаптивная картинка WebP: ожидает файлы {base}-{width}.webp
  * (их создаёт конвертер при сборке и при загрузке в админке).
  * $base — путь без суффикса и расширения, например /assets/img/kids-playground
  */
-function picture(string $base, string $alt, string $sizes = '100vw', array $attrs = []): string
+function image_variants(string $base): array
 {
-    $srcset = [];
-    foreach ([640, 1280, 1920] as $w) {
-        if (is_file(PUB . $base . '-' . $w . '.webp')) {
-            $srcset[] = e($base . '-' . $w . '.webp') . ' ' . $w . 'w';
+    static $cache = [];
+    if (isset($cache[$base])) {
+        return $cache[$base];
+    }
+    // Конвертер не увеличивает маленькие оригиналы. Суффикс — верхняя граница ширины.
+    $files = [];
+    foreach (IMAGE_WIDTHS as $w) {
+        $path = $base . '-' . $w . '.webp';
+        if (is_file(PUB . $path) && ($size = getimagesize(PUB . $path))) {
+            $files[$size[0]] ??= $path;
         }
     }
-    $src = $srcset ? $base . '-1280.webp' : $base;
-    if ($srcset && !is_file(PUB . $base . '-1280.webp')) {
-        $src = explode(' ', $srcset[0])[0];
+    $srcset = [];
+    foreach ($files as $width => $path) {
+        $srcset[] = $path . '?v=' . filemtime(PUB . $path) . ' ' . $width . 'w';
     }
+    $src = in_array($base . '-1280.webp', $files, true) ? $base . '-1280.webp' : (reset($files) ?: $base);
+    return $cache[$base] = [$src, implode(', ', $srcset)];
+}
+
+/**
+ * Дополнительный набор для тяжёлых фотографий. Ширины задаёт scripts/build/responsive.cjs.
+ * При неполной сборке или загрузке нового фото в админке остаётся обычный WebP.
+ */
+function avif_variants(string $base): array
+{
+    static $cache = [];
+    if (isset($cache[$base])) {
+        return $cache[$base];
+    }
+    $prefix = 'responsive' . $base . '-';
+    $files = [];
+    foreach (IMAGE_WIDTHS as $width) {
+        $path = $prefix . $width . '.avif';
+        if (is_file(PUB . '/assets/' . $path)) {
+            $files[] = asset($path) . ' ' . $width . 'w';
+        }
+    }
+    $mobile = $prefix . 'mobile.avif';
+    return $cache[$base] = [implode(', ', $files), is_file(PUB . '/assets/' . $mobile) ? asset($mobile) : ''];
+}
+
+/** У preload и picture одинаковые условия выбора файла, чтобы не загружать оба формата. */
+function poster_preload(string $base): string
+{
+    [$set, $mobile] = avif_variants($base);
+    $link = '<link rel="preload" as="image" fetchpriority="high"';
+    if ($set === '') {
+        [$src, $webp] = image_variants($base);
+        return $link . ' href="' . e($src) . '"' . ($webp ? ' imagesrcset="' . e($webp) . '" imagesizes="100vw"' : '') . '>';
+    }
+    $link .= ' type="image/avif"';
+    $small = $mobile ? $link . ' media="(max-width: 480px)" href="' . e($mobile) . '">' : '';
+    return $small . $link . ($mobile ? ' media="(min-width: 481px)"' : '')
+        . ' imagesrcset="' . e($set) . '" imagesizes="100vw">';
+}
+
+function picture(string $base, string $alt, string $sizes = '100vw', array $attrs = [], ?array $mobile = null): string
+{
+    [$src, $srcset] = image_variants($base);
     $lazy = ($attrs['loading'] ?? 'lazy') === 'eager' ? '' : ' loading="lazy" decoding="async"';
     unset($attrs['loading']);
     $extra = '';
     foreach ($attrs as $k => $v) {
         $extra .= ' ' . $k . '="' . e($v) . '"';
     }
-    return '<img src="' . e($src) . '"'
-        . ($srcset ? ' srcset="' . implode(', ', $srcset) . '" sizes="' . e($sizes) . '"' : '')
+    $img = '<img src="' . e($src) . '"'
+        . ($srcset ? ' srcset="' . e($srcset) . '" sizes="' . e($sizes) . '"' : '')
         . ' alt="' . e($alt) . '"' . $lazy . $extra . '>';
+    [$avif, $portrait] = avif_variants($base);
+    $sources = '';
+    if ($mobile) {
+        $sources .= '<source media="(max-width: 767px)" srcset="' . e($mobile[1] ?: $mobile[0]) . '" sizes="100vw">';
+    }
+    if ($portrait && in_array($attrs['class'] ?? '', ['hero__media', 'rent-hero__img'], true)) {
+        $sources .= '<source type="image/avif" media="(max-width: 480px)" srcset="' . e($portrait) . '">';
+    }
+    if ($avif) {
+        $sources .= '<source type="image/avif" srcset="' . e($avif) . '" sizes="' . e($sizes) . '">';
+    }
+    return $sources ? '<picture>' . $sources . $img . '</picture>' : $img;
 }
 
 function current_path(): string

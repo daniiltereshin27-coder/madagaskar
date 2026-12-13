@@ -1,7 +1,7 @@
 <?php
 /**
  * Окно «Схема ТРЦ» — виджет схемы этажей 2ГИС (тот же, что на текущем сайте; ключ API не нужен).
- * Виджет создаётся заранее (на странице арендатора — после загрузки, иначе — при наведении на кнопку), см. app.js. Если в настройках не задан ID комплекса в 2ГИС —
+ * Виджет создаётся при открытии схемы, см. app.js. Если в настройках не задан ID комплекса в 2ГИС —
  * вместо схемы заглушка со ссылкой на 2ГИС.
  * Открывается кнопками [data-scheme-open]; у кнопки можно указать data-floor, data-tenant (подпись над схемой)
  * и data-firm (ID организации в 2ГИС — схема сразу покажет этот магазин).
@@ -34,6 +34,6 @@ $dgisLink = 'https://2gis.ru/cheboksary/search/' . rawurlencode('ТРЦ Мада
                 <a class="btn btn--secondary btn--sm" href="<?= e($dgisLink) ?>" target="_blank" rel="noopener">Открыть ТРЦ в 2ГИС <?= icon('external-link', 'icon-sm') ?></a>
             </div>
         </div>
-        <p class="scheme__credit text-sm muted">Схема предоставлена 2ГИС</p>
+        <p class="scheme__credit text-sm muted">Схема предоставлена 2ГИС · <a class="link-arrow" href="<?= e($dgisLink) ?>" target="_blank" rel="noopener">Открыть в 2ГИС <?= icon('external-link', 'icon-sm') ?></a></p>
     </div>
 </dialog>
