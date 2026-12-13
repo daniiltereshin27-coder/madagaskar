@@ -284,3 +284,19 @@ function hero_media(): array
         'mp4'    => '/assets/video/hero-' . $slug . '.mp4',
     ];
 }
+
+/**
+ * Медиакит (PDF из админки): ссылка, формат и размер для подписи «PDF, 4 МБ».
+ * Файла нет на диске — null, и кнопки «Скачать медиакит» на странице не выводятся.
+ */
+function mediakit(string $path): ?array
+{
+    if ($path === '' || str_contains($path, '..') || !is_file(PUB . $path)) {
+        return null;
+    }
+    $bytes = (int) filesize(PUB . $path);
+    $size = $bytes >= 1048576
+        ? str_replace('.', ',', (string) round($bytes / 1048576, $bytes >= 10485760 ? 0 : 1)) . ' МБ'
+        : max(1, (int) round($bytes / 1024)) . ' КБ';
+    return ['url' => $path, 'ext' => strtoupper(pathinfo($path, PATHINFO_EXTENSION)), 'size' => $size];
+}

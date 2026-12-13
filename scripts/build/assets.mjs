@@ -43,6 +43,7 @@ const LUCIDE = [
   'car', 'sparkles', 'star', 'ticket', 'building-2', 'layers', 'trees', 'image', 'upload',
   'receipt', 'film', 'heart', 'info', 'external-link', 'message-circle', 'party-popper',
   'tent', 'toy-brick', 'shirt', 'ferris-wheel', 'scan-search', 'house',
+  'coins', 'key-round', 'file-text', 'download', 'megaphone', 'monitor', 'tv',
 ];
 
 // Знаки соцсетей (в Lucide брендов нет). Рисуются заливкой currentColor.
@@ -110,6 +111,9 @@ async function images() {
     // «Арендаторам»: фото ТРЦ с текущего сайта (фасад, атриумы, галерея)
     ...['rent-facade', 'rent-atrium', 'rent-atrium-2', ...[1, 2, 3, 4, 5, 6, 7, 8].map((i) => `rent-photo-${i}`)]
       .map((n) => [`src/img/${n}.jpg`, 'public/assets/img/rent']),
+    // «Реклама»: первый экран и рекламные форматы (демо, заменяются через админку)
+    ...['adv-hero', 'adv-screens', 'adv-promo', 'adv-escalator', 'adv-totem', 'adv-social', 'adv-events']
+      .map((n) => [`src/img/adv/${n}.png`, 'public/assets/img/adv']),
     // демо-баннеры — как будто загружены через админку
     ...['banner-winter', 'banner-sale', 'banner-family'].map((n) => [`seed/banners/${n}.png`, 'public/uploads/banners']),
   ];

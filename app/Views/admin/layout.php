@@ -26,6 +26,8 @@ $menu = [
     ],
     'Страницы' => [
         ['«Арендаторам»', '/admin/tenant-page/', 'users'],
+        ['«Реклама»', '/admin/adv-page/', 'megaphone'],
+        ['Рекламные форматы', '/admin/adv_formats/', 'monitor'],
         ['Страницы и SEO', '/admin/pages/', 'scan-search'],
         ['Редиректы 301', '/admin/redirects/', 'arrow-up-right'],
     ],

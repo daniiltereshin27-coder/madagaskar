@@ -51,7 +51,7 @@ function table_exists(string $table): bool
     }
 }
 
-$tables = ['login_attempts', 'redirects', 'subscribers', 'requests', 'pages', 'tenant_page', 'movies', 'home_blocks',
+$tables = ['login_attempts', 'redirects', 'subscribers', 'requests', 'pages', 'adv_formats', 'adv_page', 'tenant_page', 'movies', 'home_blocks',
     'banners', 'event_images', 'events', 'promotions', 'tenant_images', 'tenant_category', 'tenants', 'categories',
     'sections', 'settings', 'users'];
 
@@ -98,7 +98,18 @@ if (!table_exists('users')) {
     }
     echo "Таблицы созданы ($driver).\n";
 } else {
-    echo "Таблицы уже есть — схема не трогается.\n";
+    // Сайт уже установлен: создаём только новые таблицы (и их индексы), существующие не трогаем
+    $schema = schema_for_driver((string) file_get_contents(ROOT . '/database/schema.sql'), $driver);
+    $created = [];
+    foreach (split_sql($schema) as $stmt) {
+        if (preg_match('/^CREATE TABLE (\w+)/i', $stmt, $m) && !table_exists($m[1])) {
+            DB::pdo()->exec($stmt);
+            $created[] = $m[1];
+        } elseif (preg_match('/^CREATE INDEX \w+ ON (\w+)/i', $stmt, $m) && in_array($m[1], $created, true)) {
+            DB::pdo()->exec($stmt);
+        }
+    }
+    echo $created ? 'Добавлены таблицы: ' . implode(', ', $created) . "\n" : "Таблицы уже есть — схема не трогается.\n";
 }
 
 if ($has('--seed')) {

@@ -23,7 +23,7 @@ $phones = array_values(array_filter([setting('phone_main'), setting('phone_secon
                     <li><a href="/contacts/">Контакты</a></li>
                     <li><a href="/contacts/#parking">Парковка</a></li>
                     <li><a href="<?= e(setting('url_kino')) ?>" target="_blank" rel="noopener" data-goal="click_kino">Кино</a></li>
-                    <li><a href="<?= e(setting('url_reklama')) ?>" target="_blank" rel="noopener" data-goal="click_reklama">Реклама</a></li>
+                    <li><a href="/advertising/">Реклама</a></li>
                     <li><a href="/tenant/" data-goal="click_rent_button">Аренда</a></li>
                 </ul>
             </nav>

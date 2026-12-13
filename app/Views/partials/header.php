@@ -26,7 +26,7 @@ $phones = array_values(array_filter([setting('phone_main'), setting('phone_secon
                         <li><a class="social social--<?= e($code) ?>" href="<?= e($url) ?>" target="_blank" rel="noopener" aria-label="<?= e($label) ?>" data-goal="click_social" data-goal-param="<?= e($code) ?>"><?= icon($code) ?></a></li>
                     <?php endforeach; ?>
                 </ul>
-                <a class="btn btn--xs btn--secondary" href="<?= e(setting('url_reklama')) ?>" target="_blank" rel="noopener" data-goal="click_reklama">Реклама</a>
+                <a class="btn btn--xs btn--secondary<?= is_active('/advertising/') ? ' is-current' : '' ?>" href="/advertising/"<?= is_active('/advertising/') ? ' aria-current="page"' : '' ?>>Реклама</a>
                 <a class="btn btn--xs" href="/tenant/" data-goal="click_rent_button">Аренда</a>
             </div>
         </div>
@@ -92,7 +92,7 @@ $phones = array_values(array_filter([setting('phone_main'), setting('phone_secon
             <?php endforeach; ?>
         </ul>
         <div class="mobile-menu__buttons">
-            <a class="btn btn--secondary" href="<?= e(setting('url_reklama')) ?>" target="_blank" rel="noopener" data-goal="click_reklama">Реклама</a>
+            <a class="btn btn--secondary<?= is_active('/advertising/') ? ' is-current' : '' ?>" href="/advertising/"<?= is_active('/advertising/') ? ' aria-current="page"' : '' ?>>Реклама</a>
             <a class="btn" href="/tenant/" data-goal="click_rent_button">Аренда</a>
         </div>
     </div>

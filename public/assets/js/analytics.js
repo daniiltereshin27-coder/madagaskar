@@ -1,8 +1,8 @@
 /*
  * Цели Яндекс Метрики — все хуки в одном файле.
- * Клики: элементы с data-goal="click_phone|click_rent_button|click_reklama|click_kino|click_route|click_social"
- *        (data-goal-param — уточнение, например соцсеть).
- * Формы: цель из data-goal формы (form_question, form_subscribe, form_video_greeting, form_lottery, form_rent)
+ * Клики: элементы с data-goal="click_phone|click_email|click_rent_button|click_kino|click_route|click_social|download_mediakit"
+ *        (data-goal-param — уточнение, например соцсеть или место кнопки).
+ * Формы: цель из data-goal формы (form_question, form_subscribe, form_video_greeting, form_lottery, form_rent, form_advertising)
  *        отправляется после успешной отправки — вызывает app.js через mgGoal().
  * Остальные: open_scheme (окно схемы, app.js), search_use (отправка любой формы поиска).
  * Проверка: откройте сайт с ?_ym_debug=1 — цели видны в консоли.

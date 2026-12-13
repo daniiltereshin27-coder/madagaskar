@@ -481,6 +481,32 @@ final class Controller
         return $this->render('admin/settings', ['groups' => SettingsForm::tenantPage(), 'values' => $data, 'errors' => $errors, 'route' => 'tenant-page', 'publicUrl' => '/tenant/'], 'Страница «Арендаторам»');
     }
 
+    /** Страница «Реклама»: первый экран, аудитория, «Почему у нас», шаги, менеджер, медиакит. Форматы — отдельный раздел. */
+    public function advPage(): string
+    {
+        $this->guard();
+        $row = DB::one('SELECT * FROM adv_page ORDER BY id LIMIT 1');
+        $data = json_decode((string) ($row['data'] ?? ''), true) ?: [];
+        $errors = [];
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            Auth::checkCsrf();
+            try {
+                $data = SettingsForm::collect(SettingsForm::advPage(), $data);
+                $json = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                if ($row) {
+                    DB::query('UPDATE adv_page SET data = ?, updated_at = ? WHERE id = ?', [$json, date('Y-m-d H:i:s'), $row['id']]);
+                } else {
+                    DB::insert('adv_page', ['data' => $json, 'updated_at' => date('Y-m-d H:i:s')]);
+                }
+                Auth::flash('Страница сохранена.');
+                redirect('/admin/adv-page/');
+            } catch (RuntimeException $e) {
+                $errors[] = $e->getMessage();
+            }
+        }
+        return $this->render('admin/settings', ['groups' => SettingsForm::advPage(), 'values' => $data, 'errors' => $errors, 'route' => 'adv-page', 'publicUrl' => '/advertising/'], 'Страница «Реклама»');
+    }
+
     // ------------------------------------------------------------------ заявки
 
     public const REQUEST_TYPES = [
@@ -489,6 +515,7 @@ final class Controller
         'video_greeting' => 'Видеопоздравление',
         'lottery'        => 'Лотерея',
         'rent'           => 'Аренда',
+        'advertising'    => 'Реклама',
     ];
 
     public function requests(): string

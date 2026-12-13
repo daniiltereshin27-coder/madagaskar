@@ -7,8 +7,8 @@ use App\Core\DB;
 use RuntimeException;
 
 /**
- * Формы «ключ → значение»: настройки сайта, первый экран главной, страница «Арендаторам».
- * Типы: text, email, url, textarea, html, image, video, rows (повторяющиеся строки), hours_special, tenants, lines, images.
+ * Формы «ключ → значение»: настройки сайта, первый экран главной, страницы «Арендаторам» и «Реклама».
+ * Типы: text, email, url, textarea, html, image, video, file (PDF), rows (повторяющиеся строки), hours_special, tenants, lines, images.
  */
 final class SettingsForm
 {
@@ -43,7 +43,6 @@ final class SettingsForm
                 ['social_tg', 'Telegram', 'url', 'col' => 'third'],
                 ['social_max', 'MAX', 'url', 'col' => 'third', 'help' => 'Ссылка на канал ТРЦ в MAX'],
                 ['url_kino', 'Сайт кинотеатра', 'url', 'col' => 'half'],
-                ['url_reklama', 'Реклама в ТРЦ', 'url', 'col' => 'half'],
             ],
             '2ГИС и Яндекс' => [
                 ['dgis_object_id', 'ID комплекса в 2ГИС', 'text', 'col' => 'half', 'help' => 'Для схемы этажей в окне «Карта ТРЦ». Пусто — вместо схемы ссылка на 2ГИС.'],
@@ -110,6 +109,46 @@ final class SettingsForm
         ];
     }
 
+    public static function advPage(): array
+    {
+        return [
+            'Первый экран' => [
+                ['hero_title', 'Заголовок (H1)', 'text', 'help' => 'H1 можно переопределить и в «Страницы и SEO».'],
+                ['hero_subtitle', 'Подзаголовок', 'text'],
+                ['hero_button', 'Кнопка заявки', 'text', 'col' => 'half'],
+                ['hero_button_kit', 'Кнопка медиакита', 'text', 'col' => 'half', 'help' => 'Показывается, только если загружен медиакит.'],
+                ['hero_image', 'Фото', 'image', 'dir' => 'adv-page', 'help' => 'Широкое фото атриума, от 1920 px.'],
+            ],
+            'Аудитория в цифрах' => [
+                ['stats_title', 'Заголовок', 'text'],
+                ['stats', '', 'rows', 'columns' => ['value' => ['Цифра', 'text'], 'label' => ['Подпись', 'text']], 'help' => 'Лучше 3 или 6 штук — так ровнее сетка.'],
+                ['stats_note', 'Строка под цифрами', 'text'],
+            ],
+            'Рекламные форматы' => [
+                ['formats_title', 'Заголовок', 'text', 'help' => 'Сами форматы (фото, название, описание, порядок) — в разделе «Рекламные форматы». Из них же список в форме заявки.'],
+            ],
+            'Почему у нас' => [
+                ['why_title', 'Заголовок', 'text'],
+                ['why', '', 'rows', 'columns' => ['icon' => ['Иконка', 'icon'], 'title' => ['Заголовок', 'text'], 'text' => ['Текст', 'text']]],
+            ],
+            'Как это работает' => [
+                ['steps_title', 'Заголовок', 'text'],
+                ['steps', '', 'rows', 'columns' => ['title' => ['Шаг', 'text'], 'text' => ['Пояснение', 'text']], 'help' => 'Номера 01, 02… ставятся сами.'],
+            ],
+            'Заявка и менеджер' => [
+                ['form_title', 'Заголовок формы', 'text', 'col' => 'half'],
+                ['email_requests', 'E-mail для заявок по рекламе', 'text', 'col' => 'half', 'help' => 'Можно несколько через запятую. Пусто — на общий e-mail заявок из настроек сайта.'],
+                ['manager_title', 'Подпись', 'text', 'col' => 'third', 'help' => '«Менеджер по рекламе»'],
+                ['manager_phone', 'Телефон', 'text', 'col' => 'third'],
+                ['manager_email', 'E-mail', 'email', 'col' => 'third'],
+            ],
+            'Медиакит' => [
+                ['mediakit', 'Файл PDF', 'file', 'ext' => ['pdf'], 'dir' => 'files', 'max_mb' => 20, 'col' => 'half', 'help' => 'Только PDF, до 20 МБ. Пока файла нет, кнопки «Скачать медиакит» на странице не видно.'],
+                ['mediakit_title', 'Название в карточке', 'text', 'col' => 'half', 'help' => '«Медиакит ТРЦ»'],
+            ],
+        ];
+    }
+
     /** Ключи всех полей формы. */
     public static function keys(array $groups): array
     {
@@ -153,6 +192,7 @@ final class SettingsForm
                         $out[$key] = isset($_POST['_del_' . $key]) ? '' : (string) ($current[$key] ?? '');
                         break;
                     case 'video':
+                    case 'file':
                         $out[$key] = isset($_POST['_del_' . $key]) ? '' : (string) ($current[$key] ?? '');
                         break;
                     case 'rows':
@@ -209,6 +249,12 @@ final class SettingsForm
                     $out[$key] = !empty($f['single']) ? Uploads::preview($base) : $base;
                 } elseif ($type === 'video' && Uploads::has($key)) {
                     $out[$key] = Uploads::file(Uploads::take($key), 'video', $f['ext']);
+                } elseif ($type === 'file' && Uploads::has($key)) {
+                    $file = Uploads::take($key);
+                    if (($file['size'] ?? 0) > ($f['max_mb'] ?? 20) * 1048576) {
+                        throw new RuntimeException("«{$f[1]}»: файл больше " . ($f['max_mb'] ?? 20) . ' МБ.');
+                    }
+                    $out[$key] = Uploads::file($file, $f['dir'] ?? 'files', $f['ext']);
                 } elseif ($type === 'images') {
                     for ($i = 0, $n = Uploads::count($key . '_new'); $i < $n; $i++) {
                         if (Uploads::has($key . '_new', $i)) {

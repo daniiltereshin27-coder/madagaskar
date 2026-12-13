@@ -9,7 +9,7 @@ use App\Models\Event;
 use App\Models\Promotion;
 use App\Models\Tenant;
 
-/** Страницы: «Арендаторам», контакты, поиск, политика. */
+/** Страницы: «Арендаторам», «Реклама», контакты, поиск, политика. */
 final class PageController
 {
     public function tenant(): string
@@ -25,6 +25,23 @@ final class PageController
             'path'        => '/tenant/',
             'breadcrumbs' => [['Арендаторам', '/tenant/']],
             'body_class'  => 'page-rent',
+        ]);
+    }
+
+    public function advertising(): string
+    {
+        $data = Content::advPage();
+        return View::page('pages/advertising', [
+            'adv'     => $data,  // не 'data': это имя занято внутри View
+            'formats' => Content::advFormats(),
+            'kit'     => mediakit($data['mediakit'] ?? ''),
+        ], [
+            'title'       => 'Реклама в ТРЦ «Мадагаскар»',
+            'h1'          => $data['hero_title'] ?? 'Реклама в ТРЦ «Мадагаскар»',
+            'description' => 'Реклама в ТРЦ «Мадагаскар» в Чебоксарах: видеоэкраны, промо-стойки, брендирование, соцсети и мероприятия. 12 500 посетителей в сутки. Оставьте заявку.',
+            'path'        => '/advertising/',
+            'breadcrumbs' => [['Реклама', '/advertising/']],
+            'body_class'  => 'page-adv',
         ]);
     }
 

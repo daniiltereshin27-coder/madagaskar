@@ -8,9 +8,11 @@ use App\Admin\Controller as AdminController;
 use App\Controllers\CatalogController;
 use App\Controllers\DevController;
 use App\Controllers\EventController;
+use App\Controllers\FormController;
 use App\Controllers\HomeController;
 use App\Controllers\PageController;
 use App\Controllers\PromotionController;
+use App\Controllers\SitemapController;
 
 $router->get('/', [HomeController::class, 'index']);
 
@@ -25,9 +27,16 @@ $router->get('/events/', [EventController::class, 'index']);
 $router->get('/events/{slug:[a-z0-9-]+}/', [EventController::class, 'show']);
 
 $router->get('/tenant/', [PageController::class, 'tenant']);
+$router->get('/advertising/', [PageController::class, 'advertising']);
 $router->get('/contacts/', [PageController::class, 'contacts']);
 $router->get('/search/', [PageController::class, 'search']);
 $router->get('/privacy/', [PageController::class, 'privacy']);
+
+$router->get('/sitemap.xml', [SitemapController::class, 'index']);
+$router->get('/robots.txt', [SitemapController::class, 'robots']);
+
+// Заявки с форм
+$router->post('/forms/{type:rent|advertising}/', [FormController::class, 'submit']);
 
 // Админка
 $router->get('/admin/', [AdminController::class, 'dashboard']);
@@ -36,6 +45,7 @@ $router->post('/admin/logout/', [AdminController::class, 'logout']);
 $router->any('/admin/settings/', [AdminController::class, 'settings']);
 $router->any('/admin/hero/', [AdminController::class, 'hero']);
 $router->any('/admin/tenant-page/', [AdminController::class, 'tenantPage']);
+$router->any('/admin/adv-page/', [AdminController::class, 'advPage']);
 $router->any('/admin/profile/', [AdminController::class, 'profile']);
 $router->get('/admin/requests/', [AdminController::class, 'requests']);
 $router->any('/admin/requests/{id:\d+}/', [AdminController::class, 'request']);

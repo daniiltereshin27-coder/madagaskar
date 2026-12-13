@@ -4,7 +4,7 @@ $types = App\Admin\Controller::REQUEST_TYPES;
 $labels = [
     'name' => 'Имя', 'phone' => 'Телефон', 'email' => 'E-mail', 'contact' => 'Телефон или e-mail', 'message' => 'Вопрос',
     'company' => 'Компания', 'profile' => 'Профиль', 'area' => 'Площадь, м²', 'comment' => 'Комментарий', 'date' => 'Дата показа',
-    'receipt' => 'Номер чека', 'event_id' => 'Мероприятие',
+    'receipt' => 'Номер чека', 'event_id' => 'Мероприятие', 'format' => 'Формат рекламы',
 ];
 if (!empty($payload['event_id'])) {
     $ev = App\Core\DB::one('SELECT title, slug FROM events WHERE id = ?', [(int) $payload['event_id']]);

@@ -36,4 +36,17 @@ final class Content
         $json = DB::value('SELECT data FROM tenant_page ORDER BY id LIMIT 1');
         return json_decode((string) $json, true) ?: [];
     }
+
+    /** Страница «Реклама»: тексты, цифры, шаги, менеджер, медиакит (adv_page.data). */
+    public static function advPage(): array
+    {
+        $json = DB::value('SELECT data FROM adv_page ORDER BY id LIMIT 1');
+        return json_decode((string) $json, true) ?: [];
+    }
+
+    /** Включённые рекламные форматы по порядку. */
+    public static function advFormats(): array
+    {
+        return DB::all('SELECT * FROM adv_formats WHERE active = 1 ORDER BY sort, id');
+    }
 }

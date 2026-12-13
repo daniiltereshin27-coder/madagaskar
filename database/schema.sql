@@ -176,6 +176,23 @@ CREATE TABLE tenant_page (
     updated_at DATETIME NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Страница «Реклама»: первый экран, аудитория, «Почему у нас», шаги, менеджер, медиакит (JSON)
+CREATE TABLE adv_page (
+    id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    data TEXT NOT NULL,
+    updated_at DATETIME NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Рекламные форматы (карточки на странице «Реклама» и список в форме заявки)
+CREATE TABLE adv_formats (
+    id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    title VARCHAR(255) NOT NULL,
+    text VARCHAR(500) NOT NULL DEFAULT '',
+    image VARCHAR(255) NOT NULL DEFAULT '',
+    sort INT NOT NULL DEFAULT 0,
+    active TINYINT(1) NOT NULL DEFAULT 1
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- Текстовые страницы (политика ПДн и т.п.)
 CREATE TABLE pages (
     id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
@@ -233,5 +250,6 @@ CREATE INDEX idx_promotions_tenant ON promotions (tenant_id);
 CREATE INDEX idx_events_starts ON events (active, starts_at);
 CREATE INDEX idx_banners_place ON banners (place, active, sort);
 CREATE INDEX idx_home_blocks_type ON home_blocks (type, active, sort);
+CREATE INDEX idx_adv_formats_active ON adv_formats (active, sort);
 CREATE INDEX idx_requests_type ON requests (type, status, created_at);
 CREATE INDEX idx_login_attempts_ip ON login_attempts (ip, created_at);

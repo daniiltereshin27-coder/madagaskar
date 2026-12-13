@@ -418,6 +418,75 @@
     }, { rootMargin: '200px' });
     boxes.forEach(function (b) { io.observe(b); });
   }
+  /* ---------- Формы заявок (data-form): маска телефона, проверка, отправка без перезагрузки, цель Метрики ---------- */
+  function formatPhone(value) {
+    var d = value.replace(/\D/g, '');
+    if (!d) return '';
+    if (d[0] === '8') d = '7' + d.slice(1);
+    else if (d[0] !== '7') d = '7' + d;
+    d = d.slice(0, 11);
+    var out = '+7';
+    if (d.length > 1) out += ' (' + d.slice(1, 4);
+    if (d.length >= 4) out += ')';
+    if (d.length > 4) out += ' ' + d.slice(4, 7);
+    if (d.length > 7) out += '-' + d.slice(7, 9);
+    if (d.length > 9) out += '-' + d.slice(9, 11);
+    return out;
+  }
+  function initForms() {
+    document.querySelectorAll('form[data-form] input[type="tel"]').forEach(function (input) {
+      input.addEventListener('input', function () {
+        var caretAtEnd = input.selectionStart === input.value.length;
+        var formatted = formatPhone(input.value);
+        if (formatted !== input.value && caretAtEnd) input.value = formatted;
+      });
+      input.addEventListener('blur', function () { input.value = formatPhone(input.value); });
+    });
+
+    document.querySelectorAll('form[data-form]').forEach(function (form) {
+      var status = form.querySelector('.form-status');
+      var button = form.querySelector('[type="submit"]');
+      function show(ok, text) {
+        if (!status) return;
+        status.hidden = false;
+        status.textContent = text;
+        status.className = 'form-status span-2 form-status--' + (ok ? 'ok' : 'error');
+      }
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var phone = form.querySelector('[type="tel"]');
+        if (!form.checkValidity() || (phone && phone.value.replace(/\D/g, '').length < 11)) {
+          var bad = form.querySelector(':invalid') || phone;
+          show(false, bad && bad.type === 'checkbox' ? 'Нужно согласие на обработку персональных данных.' : 'Заполните имя и телефон полностью.');
+          if (bad) bad.focus();
+          return;
+        }
+        button.disabled = true;
+        fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' }, credentials: 'same-origin' })
+          .then(function (r) { return r.json(); })
+          .then(function (res) {
+            show(res.ok, res.message);
+            if (res.ok) {
+              form.reset();
+              if (window.mgGoal && form.getAttribute('data-goal')) window.mgGoal(form.getAttribute('data-goal'));
+            }
+          })
+          .catch(function () { show(false, 'Не получилось отправить. Проверьте интернет или позвоните нам.'); })
+          .then(function () { button.disabled = false; });
+      });
+    });
+
+    // «Подробнее» в карточке рекламного формата: прокрутка к форме и выбор формата в списке
+    document.querySelectorAll('[data-adv-format]').forEach(function (link) {
+      link.addEventListener('click', function () {
+        var select = document.querySelector('[data-adv-format-select]');
+        if (!select) return;
+        var name = link.getAttribute('data-adv-format');
+        Array.prototype.forEach.call(select.options, function (o) { if (o.text === name) select.value = o.value || o.text; });
+      });
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     initReveal();
     initHeader();
@@ -429,5 +498,6 @@
     initFilter();
     initFileFields();
     initLazyIframes();
+    initForms();
   });
 })();

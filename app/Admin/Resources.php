@@ -328,6 +328,28 @@ final class Resources
                 ],
             ],
 
+            // ---------------------------------------------------------------- Рекламные форматы (страница «Реклама»)
+            'adv_formats' => [
+                'title'   => 'Рекламные форматы',
+                'one'     => 'формат',
+                'table'   => 'adv_formats',
+                'order'   => 'sort, id',
+                'columns' => [
+                    ['', static fn ($r) => $thumb($r['image'])],
+                    ['Формат', static fn ($r) => '<b>' . e($r['title']) . '</b><small>' . e($r['text']) . '</small>'],
+                    ['Порядок', static fn ($r) => (string) (int) $r['sort']],
+                    ['На сайте', $onOff],
+                ],
+                'url' => static fn () => '/advertising/',
+                'fields' => [
+                    ['name' => 'title', 'label' => 'Название', 'type' => 'text', 'required' => true, 'help' => 'Так же формат называется в списке формы заявки.'],
+                    ['name' => 'text', 'label' => 'Описание (одна строка)', 'type' => 'textarea', 'rows' => 2, 'max' => 500],
+                    ['name' => 'image', 'label' => 'Фото', 'type' => 'image', 'dir' => 'adv-formats', 'help' => 'Горизонтальное 4:3, от 1280 px.'],
+                    ['name' => 'sort', 'label' => 'Порядок', 'type' => 'number', 'default' => 0, 'col' => 'half', 'help' => 'Меньше — выше. Шаг 10, чтобы вставлять между.'],
+                    ['name' => 'active', 'label' => 'Показывать', 'type' => 'checkbox', 'default' => 1],
+                ],
+            ],
+
             // ---------------------------------------------------------------- Страницы (SEO разделов и текстовые)
             'pages' => [
                 'title'   => 'Страницы и SEO',

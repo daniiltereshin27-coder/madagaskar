@@ -6,7 +6,8 @@
 use App\Admin\Uploads;
 
 $icons = ['butterfly', 'star', 'sparkles', 'car', 'users', 'shield-check', 'map-pinned', 'gamepad-2', 'store', 'building-2', 'layers', 'percent',
-    'heart', 'gift', 'square-parking', 'clock', 'calendar', 'ticket', 'clapperboard', 'utensils', 'shopping-bag', 'baby', 'trees', 'wifi'];
+    'heart', 'gift', 'square-parking', 'clock', 'calendar', 'ticket', 'clapperboard', 'utensils', 'shopping-bag', 'baby', 'trees', 'wifi',
+    'coins', 'key-round', 'megaphone', 'monitor', 'tv', 'file-text', 'party-popper', 'message-circle'];
 $tenantOptions = $route === 'tenant-page' ? App\Core\DB::all('SELECT slug, title FROM tenants WHERE active = 1 ORDER BY title') : [];
 
 /** Строка повторяющегося блока (для <template> — с индексом __i__). */
@@ -92,6 +93,17 @@ $rowHtml = static function (string $key, array $columns, $i, array $item) use ($
                                 <label class="adm-check adm-check--sm"><input type="checkbox" name="_del_<?= e($key) ?>" value="1"><span>Убрать видео</span></label>
                             <?php endif; ?>
                             <input class="adm-file" type="file" name="<?= e($key) ?>" accept="<?= e(implode(',', array_map(static fn ($x) => 'video/' . $x, $f['ext']))) ?>" aria-label="<?= e($label) ?>">
+                            <?= $help ?>
+                        </div>
+                        <?php break;
+                    case 'file': ?>
+                        <div class="adm-field adm-col-<?= $col ?>">
+                            <span class="adm-label"><?= e($label) ?></span>
+                            <?php if ($val !== '' && is_file(PUB . $val)): ?>
+                                <a class="adm-link" href="<?= e($val) ?>" target="_blank" rel="noopener"><?= icon('file-text') ?><?= e(basename($val)) ?> · <?= e(mediakit($val)['size'] ?? '') ?></a>
+                                <label class="adm-check adm-check--sm"><input type="checkbox" name="_del_<?= e($key) ?>" value="1"><span>Убрать файл</span></label>
+                            <?php endif; ?>
+                            <input class="adm-file" type="file" name="<?= e($key) ?>" accept="<?= e(implode(',', array_map(static fn ($x) => $x === 'pdf' ? 'application/pdf' : '.' . $x, $f['ext']))) ?>" aria-label="<?= e($label) ?>">
                             <?= $help ?>
                         </div>
                         <?php break;

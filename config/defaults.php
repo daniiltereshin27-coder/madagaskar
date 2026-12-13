@@ -35,7 +35,6 @@ return [
     'social_max'     => 'https://max.ru/',          // заменить на ссылку канала ТРЦ в MAX
 
     // Внешние ссылки
-    'url_reklama'    => 'https://reklamatc.ru/',
     'url_kino'       => 'https://madagascarkino.ru/cheboksary',
 
     // 2ГИС (схема ТРЦ) и Яндекс
