@@ -36,7 +36,7 @@ $router->get('/sitemap.xml', [SitemapController::class, 'index']);
 $router->get('/robots.txt', [SitemapController::class, 'robots']);
 
 // Заявки с форм
-$router->post('/forms/{type:rent|advertising}/', [FormController::class, 'submit']);
+$router->post('/forms/{type:question|greeting|lottery|rent|advertising}/', [FormController::class, 'submit']);
 
 // Админка
 $router->get('/admin/', [AdminController::class, 'dashboard']);

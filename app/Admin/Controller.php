@@ -360,6 +360,9 @@ final class Controller
             if (isset($res['after_save'])) {
                 ($res['after_save'])($id, $data + ($old ?? []));
             }
+            if ($old) {
+                $this->redirectOnMove($res['table'], $old, $data + $old);
+            }
             DB::pdo()->commit();
         } catch (\Throwable $e) {
             DB::pdo()->rollBack();
@@ -373,6 +376,34 @@ final class Controller
             }
         }
         return $id;
+    }
+
+    /**
+     * Сменился адрес страницы (ЧПУ, у арендатора — ещё и раздел): старый адрес сам получает 301 на новый,
+     * старые редиректы на прежний адрес перенацеливаются, петли убираются (п. 10.2 ТЗ).
+     */
+    private function redirectOnMove(string $table, array $before, array $after): void
+    {
+        $url = static function (array $r) use ($table): ?string {
+            return match ($table) {
+                'tenants' => ($code = DB::value('SELECT code FROM sections WHERE id = ?', [(int) $r['section_id']])) ? '/' . $code . '/' . $r['slug'] . '/' : null,
+                'promotions' => '/promotions/' . $r['slug'] . '/',
+                'events' => '/events/' . $r['slug'] . '/',
+                default => null,
+            };
+        };
+        $from = $url($before);
+        $to = $url($after);
+        if ($from === null || $to === null || $from === $to) {
+            return;
+        }
+        DB::query('DELETE FROM redirects WHERE old_url = ?', [$to]);
+        DB::query('UPDATE redirects SET new_url = ? WHERE new_url = ?', [$to, $from]);
+        if (DB::value('SELECT id FROM redirects WHERE old_url = ?', [$from])) {
+            DB::query('UPDATE redirects SET new_url = ?, active = 1 WHERE old_url = ?', [$to, $from]);
+        } else {
+            DB::insert('redirects', ['old_url' => $from, 'new_url' => $to, 'active' => 1]);
+        }
     }
 
     private function saveGallery(array $f, int $id): void
@@ -433,7 +464,7 @@ final class Controller
     public function hero(): string
     {
         $this->guard();
-        return $this->settingsForm('hero', 'Главная — первый экран', SettingsForm::hero());
+        return $this->settingsForm('hero', 'Главная — первый экран и тексты блоков', SettingsForm::hero());
     }
 
     private function settingsForm(string $route, string $title, array $groups): string
@@ -511,9 +542,8 @@ final class Controller
 
     public const REQUEST_TYPES = [
         'question'       => 'Вопрос',
-        'subscribe'      => 'Подписка',
         'video_greeting' => 'Видеопоздравление',
-        'lottery'        => 'Лотерея',
+        'lottery'        => 'Розыгрыш',
         'rent'           => 'Аренда',
         'advertising'    => 'Реклама',
     ];

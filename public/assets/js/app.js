@@ -490,7 +490,7 @@
         var phone = form.querySelector('[type="tel"]');
         if (!form.checkValidity() || (phone && phone.value.replace(/\D/g, '').length < 11)) {
           var bad = form.querySelector(':invalid') || phone;
-          show(false, bad && bad.type === 'checkbox' ? 'Нужно согласие на обработку персональных данных.' : 'Заполните имя и телефон полностью.');
+          show(false, bad && bad.type === 'checkbox' ? 'Нужно согласие на обработку персональных данных.' : (bad && bad.type === 'tel' ? 'Проверьте номер телефона.' : 'Заполните обязательные поля.'));
           if (bad) bad.focus();
           return;
         }

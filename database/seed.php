@@ -184,6 +184,19 @@ foreach ($list as $sectionId => $rows) {
     }
 }
 
+// «Показывать на главной»: в магазинах, еде и развлечениях — по 8 арендаторов, сначала с фото
+foreach ([1, 2, 3] as $sid) {
+    $pick = array_filter($tenants, static fn ($t) => $t['section_id'] === $sid);
+    usort($pick, static fn ($x, $y) => [$x['photo'] === '' ? 1 : 0, $x['sort'] ?? 0, $x['title']] <=> [$y['photo'] === '' ? 1 : 0, $y['sort'] ?? 0, $y['title']]);
+    $ids = array_column(array_slice($pick, 0, 8), 'id');
+    foreach ($tenants as &$t) {
+        if (in_array($t['id'], $ids, true)) {
+            $t['on_home'] = 1;
+        }
+    }
+    unset($t);
+}
+
 // ---------- Акции ----------
 $promo = static function (string $slug, string $title, ?string $tenant, int $from, int $to, string $image, string $body = '', string $subtitle = '') use ($d, $img, $tenantId): array {
     return [

@@ -8,7 +8,6 @@ return [
     'site_name_short'=> 'Мадагаскар',
     'city'           => 'Чебоксары',
     'address'        => 'г. Чебоксары, ул. Ленинского Комсомола, 21А',
-    'address_short'  => 'ул. Л. Комсомола, 21А',
     'geo_lat'        => '56.0983',
     'geo_lon'        => '47.2869',
     'map_embed_src'  => 'https://yandex.ru/map-widget/v1/?um=constructor%3A23ee0a5164bd01ca4043711bcbabedef2829ec8814d57fb2b1067a1a8da22046&source=constructor', // карта ТРЦ из Конструктора Яндекс.Карт (как на текущем сайте)
@@ -52,6 +51,10 @@ return [
     'hero_subtitle'  => 'Магазины, кафе, кино и развлечения для всей семьи',
     'hero_button'    => 'Смотреть акции',
     'hero_link'      => '/promotions/',
+    'kids_title'     => 'Детям',
+    'kids_text'      => 'Развлечения, детские магазины и зоны отдыха — всё для семьи под одной крышей',
+    'greeting_title' => 'Видеопоздравление на экранах ТРЦ',
+    'greeting_text'  => 'Поздравьте близких на большом экране ТРЦ — именное видео покажем в атриуме в выбранный день.',
     'hero_video_mp4' => '/assets/video/hero-butterfly.mp4',
     'hero_video_webm'=> '/assets/video/hero-butterfly.webm',
     'hero_poster'    => '/assets/img/hero-poster',

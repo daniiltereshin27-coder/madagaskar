@@ -110,6 +110,20 @@ if (!table_exists('users')) {
         }
     }
     echo $created ? 'Добавлены таблицы: ' . implode(', ', $created) . "\n" : "Таблицы уже есть — схема не трогается.\n";
+
+    // Новые колонки в существующих таблицах
+    $columns = [
+        ['tenants', 'on_home', 'TINYINT(1) NOT NULL DEFAULT 0'],
+    ];
+    foreach ($columns as [$table, $column, $def]) {
+        $exists = $driver === 'sqlite'
+            ? in_array($column, array_column(DB::all("PRAGMA table_info($table)"), 'name'), true)
+            : (bool) DB::all("SHOW COLUMNS FROM $table LIKE " . DB::pdo()->quote($column));
+        if (!$exists) {
+            DB::pdo()->exec("ALTER TABLE $table ADD COLUMN $column $def");
+            echo "Добавлена колонка $table.$column\n";
+        }
+    }
 }
 
 if ($has('--seed')) {

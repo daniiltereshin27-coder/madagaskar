@@ -65,6 +65,10 @@ function partial(string $name, array $data = []): string
 
 function redirect(string $url, int $code = 302): never
 {
+    if ($code === 301) {
+        // Браузеры запоминают 301 навсегда: если адрес потом вернут назад, получится петля. Просим перепроверять.
+        header('Cache-Control: no-cache, max-age=0');
+    }
     header('Location: ' . $url, true, $code);
     exit;
 }

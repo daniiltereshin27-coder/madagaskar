@@ -62,6 +62,7 @@ CREATE TABLE tenants (
     socials TEXT NULL,                                      -- JSON: {"vk":"https://…","tg":"…"}
     tags VARCHAR(500) NOT NULL DEFAULT '',                  -- слова для поиска через запятую
     scheme_id VARCHAR(64) NOT NULL DEFAULT '',              -- id организации в 2ГИС (схема этажей)
+    on_home TINYINT(1) NOT NULL DEFAULT 0,                  -- «Показывать на главной» (вкладки «Магазины / Еда / Развлечения»)
     active TINYINT(1) NOT NULL DEFAULT 1,
     sort INT NOT NULL DEFAULT 0,
     old_url VARCHAR(255) NOT NULL DEFAULT '',

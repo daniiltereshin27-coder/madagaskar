@@ -131,13 +131,16 @@ final class Tenant
         return self::withPromoFlag($result);
     }
 
-    /** Для табов на главной. */
+    /**
+     * Для вкладок на главной: арендаторы с отметкой «Показывать на главной» (по порядку);
+     * если в разделе не отмечен никто — первые с фото, чтобы вкладка не пустовала.
+     */
     public static function forHome(string $sectionCode, int $limit = 8): array
     {
-        return self::withPromoFlag(DB::all(
-            'SELECT ' . self::COLUMNS . ' FROM tenants t JOIN sections s ON s.id = t.section_id
-              WHERE s.code = ? AND t.active = 1
-              ORDER BY CASE WHEN t.photo <> \'\' THEN 0 ELSE 1 END, t.sort, t.title LIMIT ' . $limit,
+        $sql = 'SELECT ' . self::COLUMNS . ' FROM tenants t JOIN sections s ON s.id = t.section_id WHERE s.code = ? AND t.active = 1';
+        $marked = DB::all($sql . ' AND t.on_home = 1 ORDER BY t.sort, t.title LIMIT ' . $limit, [$sectionCode]);
+        return self::withPromoFlag($marked ?: DB::all(
+            $sql . " ORDER BY CASE WHEN t.photo <> '' THEN 0 ELSE 1 END, t.sort, t.title LIMIT " . $limit,
             [$sectionCode]
         ));
     }

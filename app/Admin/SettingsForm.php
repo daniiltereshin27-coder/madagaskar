@@ -17,7 +17,6 @@ final class SettingsForm
         return [
             'Контакты' => [
                 ['address', 'Адрес полностью', 'text'],
-                ['address_short', 'Адрес коротко (шапка, подвал)', 'text'],
                 ['phone_main', 'Телефон', 'text', 'col' => 'half'],
                 ['phone_second', 'Второй телефон', 'text', 'col' => 'half'],
                 ['email', 'E-mail для посетителей', 'email', 'col' => 'half'],
@@ -69,6 +68,14 @@ final class SettingsForm
                 ['hero_video_mp4', 'Видео MP4', 'video', 'ext' => ['mp4'], 'col' => 'half', 'help' => 'До 10 секунд, без звука, до 8 МБ.'],
                 ['hero_video_webm', 'Видео WebM', 'video', 'ext' => ['webm'], 'col' => 'half', 'help' => 'Тот же ролик в WebM — он легче.'],
                 ['hero_poster', 'Постер (кадр до загрузки видео и для режима экономии)', 'image', 'dir' => 'home', 'help' => '1920×1080.'],
+            ],
+            'Блок «Детям»' => [
+                ['kids_title', 'Заголовок', 'text', 'col' => 'half'],
+                ['kids_text', 'Короткий текст', 'text', 'col' => 'half', 'help' => 'Карточки блока — в «Карточки «Покупателям» и «Детям»».'],
+            ],
+            'Блок «Видеопоздравление»' => [
+                ['greeting_title', 'Заголовок', 'text', 'col' => 'half'],
+                ['greeting_text', 'Текст об услуге', 'text', 'col' => 'half', 'help' => 'Заявки с формы приходят на e-mail для заявок и в «Заявки».'],
             ],
         ];
     }

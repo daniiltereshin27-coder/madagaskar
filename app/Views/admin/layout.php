@@ -20,7 +20,7 @@ $menu = [
         ['Мероприятия', '/admin/events/', 'calendar'],
     ],
     'Главная' => [
-        ['Первый экран', '/admin/hero/', 'play'],
+        ['Первый экран и тексты', '/admin/hero/', 'play'],
         ['Баннеры', '/admin/banners/', 'image'],
         ['Покупателям и детям', '/admin/home_blocks/', 'sparkles'],
     ],

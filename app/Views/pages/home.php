@@ -192,8 +192,8 @@ $slideCount = $bannerOffset + count($slides);
     <div class="kids">
         <div class="kids__intro">
             <?= icon('butterfly', 'kids__icon') ?>
-            <h2 id="kids-title">Детям</h2>
-            <p class="kids__lead">Развлечения, детские магазины и зоны отдыха — всё для семьи под одной крышей</p>
+            <h2 id="kids-title"><?= e(setting('kids_title', 'Детям')) ?></h2>
+            <?php if (setting('kids_text', 'Развлечения, детские магазины и зоны отдыха — всё для семьи под одной крышей') !== ''): ?><p class="kids__lead"><?= typo(setting('kids_text', 'Развлечения, детские магазины и зоны отдыха — всё для семьи под одной крышей')) ?></p><?php endif; ?>
         </div>
         <ul class="kids__grid" data-reveal-group>
             <?php foreach ($kids as $k): ?>
@@ -218,8 +218,9 @@ $slideCount = $bannerOffset + count($slides);
     <div class="greeting reveal">
         <div class="greeting__media"><?= picture('/assets/img/video-greeting', 'Большой экран в атриуме ТРЦ «Мадагаскар»', '(min-width: 1024px) 720px, 100vw') ?></div>
         <div class="greeting__body">
-            <h2 id="greeting-title">Видеопоздравление на экранах ТРЦ</h2>
-            <p class="greeting__lead">Поздравьте близких на большом экране ТРЦ — именное видео покажем в атриуме в выбранный день.</p>
+            <h2 id="greeting-title"><?= e(setting('greeting_title', 'Видеопоздравление на экранах ТРЦ')) ?></h2>
+            <?php $gText = setting('greeting_text', 'Поздравьте близких на большом экране ТРЦ — именное видео покажем в атриуме в выбранный день.'); ?>
+            <?php if ($gText !== ''): ?><p class="greeting__lead"><?= typo($gText) ?></p><?php endif; ?>
             <?= partial('partials/forms/greeting') ?>
         </div>
     </div>
