@@ -11,7 +11,7 @@ final class HomeController
 {
     public function index(): string
     {
-        $poster = setting('hero_poster');
+        $poster = hero_media()['poster'];
         return View::page('pages/home', [
             'slides'   => Content::banners('hero'),
             'carousel' => Content::banners('carousel'),

@@ -133,23 +133,39 @@ async function images() {
 }
 
 // ---------- Видео первого экрана: H.264 (MP4) + VP9 (WebM), без звука, ≤ 4 МБ ----------
-function video() {
+// hero-butterfly — основной ролик; остальные — варианты для временного сравнения (?hero=…), постер — кадр ролика
+const VIDEOS = [
+  ['src/video/hero-butterfly.mp4', 'hero-butterfly', null],
+  ['src/video/hero-violet.mp4', 'hero-violet', 0],
+  ['src/video/hero-logo.mp4', 'hero-logo', 0],
+  ['src/video/orig/site.mp4', 'hero-source', 9.5],
+];
+async function video() {
   const ffmpeg = require('ffmpeg-static');
-  const src = path.join(ROOT, 'src/video/hero-butterfly.mp4');
-  if (!fs.existsSync(src)) {
-    console.warn('  нет исходника видео: src/video/hero-butterfly.mp4');
-    return;
-  }
   const out = path.join(PUB, 'assets/video');
   mkdir(out);
   const scale = 'scale=1920:-2:flags=lanczos,setsar=1,format=yuv420p';
   const run = (args) => execFileSync(ffmpeg, ['-y', '-hide_banner', '-loglevel', 'error', ...args], { stdio: 'inherit' });
-  run(['-i', src, '-an', '-vf', scale, '-c:v', 'libx264', '-profile:v', 'high', '-preset', 'slow', '-crf', '26',
-    '-movflags', '+faststart', path.join(out, 'hero-butterfly.mp4')]);
-  run(['-i', src, '-an', '-vf', scale, '-c:v', 'libvpx-vp9', '-b:v', '0', '-crf', '38', '-row-mt', '1',
-    '-deadline', 'good', '-cpu-used', '2', path.join(out, 'hero-butterfly.webm')]);
-  for (const f of ['hero-butterfly.mp4', 'hero-butterfly.webm']) {
-    log(`видео ${f}: ${(fs.statSync(path.join(out, f)).size / 1048576).toFixed(2)} МБ`);
+  for (const [rel, name, posterAt] of VIDEOS) {
+    const src = path.join(ROOT, rel);
+    if (!fs.existsSync(src)) {
+      console.warn('  нет исходника видео:', rel);
+      continue;
+    }
+    run(['-i', src, '-an', '-map_metadata', '-1', '-map_metadata:s:v', '-1', '-vf', scale, '-c:v', 'libx264', '-profile:v', 'high', '-preset', 'slow', '-crf', '26',
+      '-movflags', '+faststart', path.join(out, name + '.mp4')]);
+    run(['-i', src, '-an', '-map_metadata', '-1', '-map_metadata:s:v', '-1', '-vf', scale, '-c:v', 'libvpx-vp9', '-b:v', '0', '-crf', '38', '-row-mt', '1',
+      '-deadline', 'good', '-cpu-used', '2', path.join(out, name + '.webm')]);
+    for (const ext of ['mp4', 'webm']) {
+      log(`видео ${name}.${ext}: ${(fs.statSync(path.join(out, name + '.' + ext)).size / 1048576).toFixed(2)} МБ`);
+    }
+    if (posterAt !== null) {
+      const tmp = path.join(ROOT, 'storage', name + '-poster.png');
+      run(['-ss', String(posterAt), '-i', src, '-frames:v', '1', '-vf', 'format=rgb24', tmp]);
+      await toWebp(tmp, path.join(PUB, 'assets/img', name.replace('hero-', 'hero-poster-')));
+      fs.rmSync(tmp);
+      log('постер:', name);
+    }
   }
 }
 

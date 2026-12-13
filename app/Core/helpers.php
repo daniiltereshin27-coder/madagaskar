@@ -235,3 +235,52 @@ function site_socials(): array
         ['max', 'MAX', setting('social_max')],
     ], static fn ($s) => $s[2] !== ''));
 }
+
+/**
+ * Временное сравнение вариантов первого экрана главной (переключатель partials/hero-switch.php).
+ * Вариант берётся из ?hero=… (и запоминается в cookie) или из cookie; «current» — ролик и постер из настроек.
+ * Отключается в config/config.php: 'hero_preview' => false. После выбора варианта — удалить.
+ */
+function hero_variants(): array
+{
+    return [
+        'current' => ['Сейчас', null],
+        'violet'  => ['Фиолетовая', 'violet'],
+        'logo'    => ['Под логотип', 'logo'],
+        'source'  => ['Исходник', 'source'],
+    ];
+}
+
+function hero_variant(): string
+{
+    static $variant = null;
+    if ($variant !== null) {
+        return $variant;
+    }
+    $variant = 'current';
+    if (!App\Core\Config::get('hero_preview', true)) {
+        return $variant;
+    }
+    $asked = $_GET['hero'] ?? $_COOKIE['hero'] ?? 'current';
+    if (is_string($asked) && isset(hero_variants()[$asked])) {
+        $variant = $asked;
+    }
+    if (isset($_GET['hero']) && !headers_sent()) {
+        setcookie('hero', $variant, ['expires' => time() + 86400 * 30, 'path' => '/', 'samesite' => 'Lax']);
+    }
+    return $variant;
+}
+
+/** Постер и ролики первого экрана с учётом выбранного варианта. */
+function hero_media(): array
+{
+    $slug = hero_variants()[hero_variant()][1];
+    if ($slug === null) {
+        return ['poster' => setting('hero_poster'), 'webm' => setting('hero_video_webm'), 'mp4' => setting('hero_video_mp4')];
+    }
+    return [
+        'poster' => '/assets/img/hero-poster-' . $slug,
+        'webm'   => '/assets/video/hero-' . $slug . '.webm',
+        'mp4'    => '/assets/video/hero-' . $slug . '.mp4',
+    ];
+}

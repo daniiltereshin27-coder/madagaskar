@@ -5,7 +5,8 @@
  * @var array $slides @var array $carousel @var array $floors @var array $tabs
  * @var array $shoppers @var array $kids @var array $meta
  */
-$poster = setting('hero_poster');
+$hero = hero_media();
+$poster = $hero['poster'];
 $kino = setting('url_kino');
 $quick = [
     ['Акции', '/promotions/', 'percent', 'rose'],
@@ -32,13 +33,13 @@ $slideCount = $bannerOffset + count($slides);
             <div class="hero__slide is-active" role="group" aria-roledescription="slide" aria-label="1 из <?= $slideCount ?>">
                 <?= picture($poster, '', '100vw', ['class' => 'hero__media', 'loading' => 'eager', 'fetchpriority' => 'high']) ?>
                 <video class="hero__media hero__video" autoplay muted loop playsinline preload="none" aria-hidden="true" poster="<?= e($poster) ?>-1920.webp"
-                       data-src-webm="<?= e(setting('hero_video_webm')) ?>" data-src-mp4="<?= e(setting('hero_video_mp4')) ?>"></video>
+                       data-src-webm="<?= e($hero['webm']) ?>" data-src-mp4="<?= e($hero['mp4']) ?>"></video>
             </div>
             <?php if ($textSlide): ?>
                 <div class="hero__slide hero__slide--text" role="group" aria-roledescription="slide" aria-label="2 из <?= $slideCount ?>" aria-hidden="true">
                     <?= picture($poster, '', '100vw', ['class' => 'hero__media']) ?>
                     <video class="hero__media hero__video" muted loop playsinline preload="none" aria-hidden="true" poster="<?= e($poster) ?>-1920.webp"
-                           data-src-webm="<?= e(setting('hero_video_webm')) ?>" data-src-mp4="<?= e(setting('hero_video_mp4')) ?>"></video>
+                           data-src-webm="<?= e($hero['webm']) ?>" data-src-mp4="<?= e($hero['mp4']) ?>"></video>
                     <div class="hero__content">
                         <?php if (setting('hero_title') !== ''): ?>
                             <p class="hero__title"><?= typo(setting('hero_title')) ?></p>
@@ -218,3 +219,7 @@ $slideCount = $bannerOffset + count($slides);
         </div>
     </div>
 </section>
+
+<?php if (App\Core\Config::get('hero_preview', true)): ?>
+<?= partial('partials/hero-switch') ?>
+<?php endif; ?>
