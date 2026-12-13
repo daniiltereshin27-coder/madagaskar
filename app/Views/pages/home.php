@@ -65,12 +65,15 @@ $slideCount = $bannerOffset + count($slides);
             <?php endforeach; ?>
         </div>
 
-        <form class="hero__search" action="/search/" method="get" role="search">
-            <label class="visually-hidden" for="hero-q">Поиск</label>
-            <?= icon('search', 'hero__search-icon') ?>
-            <input id="hero-q" class="hero__search-input" type="search" name="q" placeholder="Найти магазин, кафе или акцию" required minlength="2" autocomplete="off">
-            <button class="hero__search-btn" type="submit" aria-label="Найти"><?= icon('search') ?></button>
-        </form>
+        <?php // В варианте «Исходник» строка поиска не перекрывает ролик (поиск остаётся в шапке) ?>
+        <?php if (hero_variant() !== 'source'): ?>
+            <form class="hero__search" action="/search/" method="get" role="search">
+                <label class="visually-hidden" for="hero-q">Поиск</label>
+                <?= icon('search', 'hero__search-icon') ?>
+                <input id="hero-q" class="hero__search-input" type="search" name="q" placeholder="Найти магазин, кафе или акцию" required minlength="2" autocomplete="off">
+                <button class="hero__search-btn" type="submit" aria-label="Найти"><?= icon('search') ?></button>
+            </form>
+            <?php endif; ?>
 
         <?php if ($slideCount > 1): ?>
             <div class="hero__controls">
