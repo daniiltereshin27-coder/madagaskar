@@ -5,11 +5,12 @@
  * @var string|null $id      id заголовка (для aria-labelledby)
  * @var string|null $link    [текст, url, внешняя?]
  * @var string|null $tag     h2 по умолчанию
+ * @var bool|null   $reveal  появляться при прокрутке (класс reveal)
  */
 $tag = $tag ?? 'h2';
 $link = $link ?? null;
 ?>
-<div class="section-head">
+<div class="section-head<?= !empty($reveal) ? ' reveal' : '' ?>">
     <<?= $tag ?> class="section-title"<?= !empty($id) ? ' id="' . e($id) . '"' : '' ?>><?= icon('butterfly') ?><?= e($title) ?></<?= $tag ?>>
     <?php if ($link): ?>
         <a class="link-arrow" href="<?= e($link[1]) ?>"<?= !empty($link[2]) ? ' target="_blank" rel="noopener"' . (!empty($link[3]) ? ' data-goal="' . e($link[3]) . '"' : '') : '' ?>>

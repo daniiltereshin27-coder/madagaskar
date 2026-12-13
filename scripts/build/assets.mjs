@@ -43,7 +43,7 @@ const LUCIDE = [
   'car', 'sparkles', 'star', 'ticket', 'building-2', 'layers', 'trees', 'image', 'upload',
   'receipt', 'film', 'heart', 'info', 'external-link', 'message-circle', 'party-popper',
   'tent', 'toy-brick', 'shirt', 'ferris-wheel', 'scan-search', 'house',
-  'coins', 'key-round', 'file-text', 'download', 'megaphone', 'monitor', 'tv',
+  'coins', 'key-round', 'headset', 'file-text', 'download', 'megaphone', 'monitor', 'tv',
 ];
 
 // Знаки соцсетей (в Lucide брендов нет). Рисуются заливкой currentColor.

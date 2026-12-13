@@ -104,6 +104,7 @@ final class SettingsForm
                 ['manager_title', 'Подпись', 'text', 'col' => 'third', 'help' => '«Менеджер по аренде»'],
                 ['manager_phone', 'Телефон', 'text', 'col' => 'third'],
                 ['manager_email', 'E-mail', 'email', 'col' => 'third'],
+                ['manager_text', 'Текст в карточке менеджера', 'text', 'help' => 'Одна-две строки: чем поможет менеджер.'],
                 ['profiles', 'Профили в форме заявки', 'lines', 'help' => 'По одному на строку.'],
             ],
         ];
@@ -122,7 +123,7 @@ final class SettingsForm
             'Аудитория в цифрах' => [
                 ['stats_title', 'Заголовок', 'text'],
                 ['stats', '', 'rows', 'columns' => ['value' => ['Цифра', 'text'], 'label' => ['Подпись', 'text']], 'help' => 'Лучше 3 или 6 штук — так ровнее сетка.'],
-                ['stats_note', 'Строка под цифрами', 'text'],
+                ['stats_note', 'Строка под цифрами', 'text', 'help' => 'Необязательно. Пусто — строки нет.'],
             ],
             'Рекламные форматы' => [
                 ['formats_title', 'Заголовок', 'text', 'help' => 'Сами форматы (фото, название, описание, порядок) — в разделе «Рекламные форматы». Из них же список в форме заявки.'],
@@ -141,6 +142,7 @@ final class SettingsForm
                 ['manager_title', 'Подпись', 'text', 'col' => 'third', 'help' => '«Менеджер по рекламе»'],
                 ['manager_phone', 'Телефон', 'text', 'col' => 'third'],
                 ['manager_email', 'E-mail', 'email', 'col' => 'third'],
+                ['manager_text', 'Текст в карточке менеджера', 'text', 'help' => 'Одна-две строки: чем поможет менеджер.'],
             ],
             'Медиакит' => [
                 ['mediakit', 'Файл PDF', 'file', 'ext' => ['pdf'], 'dir' => 'files', 'max_mb' => 20, 'col' => 'half', 'help' => 'Только PDF, до 20 МБ. Пока файла нет, кнопки «Скачать медиакит» на странице не видно.'],

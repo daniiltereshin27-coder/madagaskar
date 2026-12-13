@@ -103,11 +103,11 @@ $d = $rent + ['stats' => [], 'advantages' => [], 'gallery' => [], 'profiles' => 
         <h2 id="rent-form-title">Заявка на аренду</h2>
         <?= partial('partials/forms/rent', ['profiles' => $d['profiles']]) ?>
     </div>
-    <aside class="block manager">
-        <span class="icon-circle icon-circle--lg tone-peach"><?= icon('user') ?></span>
-        <h2 class="h3"><?= e($d['manager_title'] ?? 'Менеджер по аренде') ?></h2>
-        <?php $phone = $d['manager_phone'] ?? setting('phone_rent'); $mail = $d['manager_email'] ?? setting('email_rent'); ?>
-        <a class="manager__line" href="<?= e(phone_href($phone)) ?>" data-goal="click_phone" data-goal-param="rent"><?= icon('phone') ?><?= e($phone) ?></a>
-        <a class="manager__line" href="mailto:<?= e($mail) ?>"><?= icon('mail') ?><?= e($mail) ?></a>
-    </aside>
+    <?= partial('partials/manager', [
+        'title' => ($d['manager_title'] ?? '') ?: 'Менеджер по аренде',
+        'text'  => $d['manager_text'] ?? 'Расскажем о свободных помещениях и условиях аренды, пришлём планировки.',
+        'phone' => ($d['manager_phone'] ?? '') ?: setting('phone_rent'),
+        'email' => ($d['manager_email'] ?? '') ?: setting('email_rent'),
+        'goal'  => 'rent',
+    ]) ?>
 </section>

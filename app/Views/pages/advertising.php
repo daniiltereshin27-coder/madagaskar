@@ -28,7 +28,7 @@ $kitTitle = ($d['mediakit_title'] ?? '') ?: 'Медиакит ТРЦ';
 
 <?php if ($d['stats']): ?>
 <section class="container section section--sm" aria-labelledby="audience-title">
-    <?= partial('partials/section-head', ['title' => ($d['stats_title'] ?? '') ?: 'Аудитория ТРЦ в цифрах', 'id' => 'audience-title']) ?>
+    <?= partial('partials/section-head', ['reveal' => true, 'title' => ($d['stats_title'] ?? '') ?: 'Аудитория ТРЦ в цифрах', 'id' => 'audience-title']) ?>
     <ul class="stats stats--3 stats--center" data-reveal-group>
         <?php foreach ($d['stats'] as $i => $s): ?>
             <li class="stat tone-<?= $tones[$i % 6] ?> reveal">
@@ -43,7 +43,7 @@ $kitTitle = ($d['mediakit_title'] ?? '') ?: 'Медиакит ТРЦ';
 
 <?php if ($formats): ?>
 <section class="container section section--sm" aria-labelledby="formats-title">
-    <?= partial('partials/section-head', ['title' => ($d['formats_title'] ?? '') ?: 'Рекламные форматы', 'id' => 'formats-title']) ?>
+    <?= partial('partials/section-head', ['reveal' => true, 'title' => ($d['formats_title'] ?? '') ?: 'Рекламные форматы', 'id' => 'formats-title']) ?>
     <ul class="adv-formats" data-reveal-group>
         <?php foreach ($formats as $f): ?>
             <li class="adv-format reveal">
@@ -63,7 +63,7 @@ $kitTitle = ($d['mediakit_title'] ?? '') ?: 'Медиакит ТРЦ';
 
 <?php if ($d['why']): ?>
 <section class="container section section--sm" aria-labelledby="why-title">
-    <?= partial('partials/section-head', ['title' => ($d['why_title'] ?? '') ?: 'Почему у нас', 'id' => 'why-title']) ?>
+    <?= partial('partials/section-head', ['reveal' => true, 'title' => ($d['why_title'] ?? '') ?: 'Почему у нас', 'id' => 'why-title']) ?>
     <ul class="advantages advantages--stack" data-reveal-group>
         <?php foreach ($d['why'] as $i => $a): ?>
             <li class="advantage reveal">
@@ -80,7 +80,7 @@ $kitTitle = ($d['mediakit_title'] ?? '') ?: 'Медиакит ТРЦ';
 
 <?php if ($d['steps']): ?>
 <section class="container section section--sm" aria-labelledby="steps-title">
-    <?= partial('partials/section-head', ['title' => ($d['steps_title'] ?? '') ?: 'Как это работает', 'id' => 'steps-title']) ?>
+    <?= partial('partials/section-head', ['reveal' => true, 'title' => ($d['steps_title'] ?? '') ?: 'Как это работает', 'id' => 'steps-title']) ?>
     <ol class="steps" data-reveal-group>
         <?php foreach ($d['steps'] as $i => $s): ?>
             <li class="step reveal">
@@ -101,13 +101,13 @@ $kitTitle = ($d['mediakit_title'] ?? '') ?: 'Медиакит ТРЦ';
         <?= partial('partials/forms/advertising', ['formats' => array_column($formats, 'title')]) ?>
     </div>
     <div class="adv-aside">
-        <aside class="block manager">
-            <span class="icon-circle icon-circle--lg tone-peach"><?= icon('user') ?></span>
-            <h2 class="h3"><?= e(($d['manager_title'] ?? '') ?: 'Менеджер по рекламе') ?></h2>
-            <?php $phone = ($d['manager_phone'] ?? '') ?: setting('phone_main'); $mail = ($d['manager_email'] ?? '') ?: setting('email'); ?>
-            <?php if ($phone !== ''): ?><a class="manager__line" href="<?= e(phone_href($phone)) ?>" data-goal="click_phone" data-goal-param="advertising"><?= icon('phone') ?><?= e($phone) ?></a><?php endif; ?>
-            <?php if ($mail !== ''): ?><a class="manager__line" href="mailto:<?= e($mail) ?>" data-goal="click_email" data-goal-param="advertising"><?= icon('mail') ?><?= e($mail) ?></a><?php endif; ?>
-        </aside>
+        <?= partial('partials/manager', [
+            'title' => ($d['manager_title'] ?? '') ?: 'Менеджер по рекламе',
+            'text'  => $d['manager_text'] ?? 'Подберём формат и место под вашу задачу, пришлём цены и свободные даты.',
+            'phone' => ($d['manager_phone'] ?? '') ?: setting('phone_main'),
+            'email' => ($d['manager_email'] ?? '') ?: setting('email'),
+            'goal'  => 'advertising',
+        ]) ?>
         <?php if ($kit): ?>
             <aside class="block kit" aria-label="<?= e($kitTitle) ?>">
                 <div class="kit__head">

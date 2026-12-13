@@ -299,6 +299,7 @@ $tenantPage = [
     'tenants' => ['magnit', 'ostin', 'askona', 'chitay-gorod', 'crockid', 'acoola', 'henderson', 'zolla'],
     'gallery' => array_map(static fn ($i) => "/assets/img/rent/rent-photo-$i", range(1, 8)),
     'manager_title' => 'Менеджер по аренде',
+    'manager_text'  => 'Расскажем о свободных помещениях и условиях аренды, пришлём планировки.',
     'manager_phone' => '8 (8352) 24-24-30',
     'manager_email' => 'broker@madagatc.ru',
     'profiles' => ['Одежда и обувь', 'Детские товары', 'Еда и напитки', 'Развлечения', 'Услуги', 'Товары для дома', 'Другое'],
@@ -320,7 +321,6 @@ $advPage = [
         ['value' => '520', 'label' => 'машиномест на парковке'],
         ['value' => '140+', 'label' => 'арендаторов на 4 этажах'],
     ],
-    'stats_note' => 'Семьи с детьми, молодёжь и жители соседних районов',
     'formats_title' => 'Рекламные форматы',
     'why_title' => 'Почему у нас',
     'why' => [
@@ -338,6 +338,7 @@ $advPage = [
     ],
     'form_title' => 'Заявка на рекламу',
     'manager_title' => 'Менеджер по рекламе',
+    'manager_text'  => 'Подберём формат и место под вашу задачу, пришлём цены и свободные даты.',
     'manager_phone' => '8 (8352) 24-24-30',
     'manager_email' => 'info@madagatc.ru',
     'mediakit' => '',
