@@ -18,16 +18,18 @@
 </div>
 
 <div class="container list-section">
-    <?php if ($items): ?>
-        <div class="grid grid-3" data-reveal-group>
-            <?php foreach ($items as $p): ?><?= partial('partials/cards/promo', ['p' => $p]) ?><?php endforeach; ?>
-        </div>
-    <?php else: ?>
-        <div class="empty block">
-            <span class="icon-circle icon-circle--lg tone-peach"><?= icon('percent') ?></span>
-            <p class="h3">Сейчас акций нет</p>
-            <p class="muted">Загляните позже или посмотрите афишу мероприятий.</p>
-            <a class="btn btn--secondary" href="/events/">Мероприятия в ТРЦ</a>
-        </div>
-    <?php endif; ?>
+    <div data-results="promotions" aria-live="polite">
+        <?php if ($items): ?>
+            <div class="grid grid-3" data-reveal-group>
+                <?php foreach ($items as $p): ?><?= partial('partials/cards/promo', ['p' => $p]) ?><?php endforeach; ?>
+            </div>
+        <?php else: ?>
+            <div class="empty block">
+                <span class="icon-circle icon-circle--lg tone-peach"><?= icon('percent') ?></span>
+                <p class="h3">Сейчас акций нет</p>
+                <p class="muted">Загляните позже или посмотрите афишу мероприятий.</p>
+                <a class="btn btn--secondary" href="/events/">Мероприятия в ТРЦ</a>
+            </div>
+        <?php endif; ?>
+    </div>
 </div>

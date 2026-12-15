@@ -11,6 +11,13 @@
   'use strict';
   var id = document.body && document.body.getAttribute('data-metrika');
 
+  // При смене фильтра документ не перезагружается.
+  window.mgPageView = function () {
+    if (id && typeof window.ym === 'function') {
+      window.ym(Number(id), 'hit', location.href, { title: document.title });
+    }
+  };
+
   window.mgGoal = function (name, params) {
     if (id && typeof window.ym === 'function') {
       window.ym(Number(id), 'reachGoal', name, params || {});

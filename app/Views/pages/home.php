@@ -34,9 +34,8 @@ $slideCount = $bannerOffset + count($slides);
         <div class="hero__track">
             <div class="hero__slide is-active" role="group"<?= $untilEnd ?> aria-roledescription="slide" aria-label="1 из <?= $slideCount ?>">
                 <?= picture($poster, '', '100vw', ['class' => 'hero__media', 'loading' => 'eager', 'fetchpriority' => 'high']) ?>
-                <video class="hero__media hero__video" autoplay muted loop playsinline preload="none" aria-hidden="true"
+                <video class="hero__media hero__video" muted loop playsinline preload="none" aria-hidden="true"
                        data-src-webm="<?= e($hero['webm']) ?>" data-src-mp4="<?= e($hero['mp4']) ?>"></video>
-                <button type="button" class="hero__play icon-btn" data-video-play hidden aria-label="Воспроизвести видео"><?= icon('play') ?></button>
             </div>
             <?php if ($textSlide): ?>
                 <div class="hero__slide hero__slide--text" role="group"<?= $untilEnd ?> aria-roledescription="slide" aria-label="2 из <?= $slideCount ?>" aria-hidden="true">
@@ -74,6 +73,8 @@ $slideCount = $bannerOffset + count($slides);
             <?php endforeach; ?>
         </div>
 
+        <button type="button" class="hero__play icon-btn" data-video-play hidden aria-label="Воспроизвести видео"><?= icon('play') ?></button>
+
         <?php // В варианте «Исходник» строка поиска не перекрывает ролик (поиск остаётся в шапке) ?>
         <?php if (hero_variant() !== 'source'): ?>
             <form class="hero__search" action="/search/" method="get" role="search">
@@ -97,7 +98,7 @@ $slideCount = $bannerOffset + count($slides);
             <button type="button" class="hero__arrow hero__arrow--next icon-btn" data-slider-next aria-label="Следующий слайд"><?= icon('chevron-right') ?></button>
         <?php endif; ?>
     </div>
-    <?php if (App\Core\Config::get('hero_preview', true) && isset($_GET['hero'])): ?>
+    <?php if (App\Core\Config::get('hero_switch', true)): ?>
         <?= partial('partials/hero-switch') ?>
     <?php endif; ?>
 </section>

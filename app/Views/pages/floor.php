@@ -16,11 +16,13 @@ use App\Models\Tenant;
     </nav>
 </div>
 <div class="container">
-    <p class="catalog-count muted"><?= $total ?> <?= plural($total, 'место', 'места', 'мест') ?></p>
-    <div class="grid catalog-grid" data-reveal-group>
-        <?php foreach ($items as $t): ?>
-            <?= partial('partials/cards/tenant', ['t' => $t, 'full' => true]) ?>
-        <?php endforeach; ?>
+    <div data-results="floors" aria-live="polite">
+        <p class="catalog-count muted"><?= $total ?> <?= plural($total, 'место', 'места', 'мест') ?></p>
+        <div class="grid catalog-grid" data-reveal-group>
+            <?php foreach ($items as $t): ?>
+                <?= partial('partials/cards/tenant', ['t' => $t, 'full' => true]) ?>
+            <?php endforeach; ?>
+        </div>
+        <?= partial('partials/pagination', ['total' => $total, 'perPage' => Tenant::PER_PAGE, 'page' => $page, 'path' => $path]) ?>
     </div>
-    <?= partial('partials/pagination', ['total' => $total, 'perPage' => Tenant::PER_PAGE, 'page' => $page, 'path' => $path]) ?>
 </div>

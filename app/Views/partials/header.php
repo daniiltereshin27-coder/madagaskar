@@ -65,7 +65,7 @@ $phones = array_values(array_filter([setting('phone_main'), setting('phone_secon
     </div>
 </header>
 
-<div class="mobile-menu" id="mobile-menu" hidden data-mobile-menu>
+<div class="mobile-menu" id="mobile-menu" role="dialog" aria-modal="true" aria-label="Меню" hidden data-mobile-menu>
     <div class="mobile-menu__panel">
         <div class="mobile-menu__head">
             <?= partial('partials/logo') ?>

@@ -315,9 +315,9 @@ function site_socials(): array
 }
 
 /**
- * Временное сравнение вариантов первого экрана главной (переключатель partials/hero-switch.php).
+ * Варианты первого экрана главной (переключатель partials/hero-switch.php).
  * Вариант берётся из ?hero=… (и запоминается в cookie) или из cookie; «current» — ролик и постер из настроек.
- * Отключается в config/config.php: 'hero_preview' => false. После выбора варианта — удалить.
+ * Переключатель на ПК работает независимо от режима предпросмотра по ссылке.
  */
 function hero_variants(): array
 {
@@ -336,7 +336,7 @@ function hero_variant(): string
         return $variant;
     }
     $variant = 'current';
-    if (!App\Core\Config::get('hero_preview', true)) {
+    if (!App\Core\Config::get('hero_switch', true)) {
         return $variant;
     }
     $asked = $_GET['hero'] ?? $_COOKIE['hero'] ?? 'current';

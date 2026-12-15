@@ -17,9 +17,10 @@ final class CatalogController
         $section = Section::byCode($p['section']) ?? abort(404);
         $this->redirectLegacyQuery();
 
-        $categories = Section::categories((int) $section['id']);
+        $floor = array_key_exists((string) ($_GET['floor'] ?? ''), Section::FLOORS) ? (string) $_GET['floor'] : '';
+        $categories = Section::categories((int) $section['id'], $floor);
         $filters = [
-            'floor' => array_key_exists((string) ($_GET['floor'] ?? ''), Section::FLOORS) ? (string) $_GET['floor'] : '',
+            'floor' => $floor,
             'cat'   => in_array($_GET['cat'] ?? '', array_column($categories, 'slug'), true) ? (string) $_GET['cat'] : '',
             'sort'  => array_key_exists((string) ($_GET['sort'] ?? ''), Tenant::SORTS) ? (string) $_GET['sort'] : 'az',
         ];
