@@ -34,16 +34,20 @@ $slideCount = $bannerOffset + count($slides);
         <div class="hero__track">
             <div class="hero__slide is-active" role="group"<?= $untilEnd ?> aria-roledescription="slide" aria-label="1 из <?= $slideCount ?>">
                 <?= picture($poster, '', '100vw', ['class' => 'hero__media', 'loading' => 'eager', 'fetchpriority' => 'high']) ?>
+                <?php if ($hero['webm'] !== '' || $hero['mp4'] !== ''): ?>
                 <video class="hero__media hero__video" muted loop playsinline preload="none" aria-hidden="true"
                        data-src-webm="<?= e($hero['webm']) ?>" data-src-mp4="<?= e($hero['mp4']) ?>"></video>
+                <?php endif; ?>
             </div>
             <?php if ($textSlide): ?>
                 <div class="hero__slide hero__slide--text" role="group"<?= $untilEnd ?> aria-roledescription="slide" aria-label="2 из <?= $slideCount ?>" aria-hidden="true">
                     <template data-slide-images>
                         <?= picture($poster, '', '100vw', ['class' => 'hero__media', 'loading' => 'eager']) ?>
                     </template>
+                    <?php if ($hero['webm'] !== '' || $hero['mp4'] !== ''): ?>
                     <video class="hero__media hero__video" muted loop playsinline preload="none" aria-hidden="true"
                            data-src-webm="<?= e($hero['webm']) ?>" data-src-mp4="<?= e($hero['mp4']) ?>"></video>
+                    <?php endif; ?>
                     <div class="hero__content">
                         <?php if (setting('hero_title') !== ''): ?>
                             <p class="hero__title"><?= typo(setting('hero_title')) ?></p>

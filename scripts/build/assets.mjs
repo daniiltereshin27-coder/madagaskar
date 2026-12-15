@@ -115,6 +115,7 @@ async function images() {
     // [исходник, папка назначения]
     ...['hero-poster', 'kids-playground', 'kids-trampoline', 'kids-stores', 'kids-mother-room', 'video-greeting']
       .map((n) => [`src/img/${n}.png`, 'public/assets/img']),
+    ...['dome-1', 'dome-2', 'sign-1', 'sign-2'].map((n) => [`src/img/hero-poster-${n}.png`, 'public/assets/img']),
     // «Арендаторам»: фото ТРЦ с текущего сайта (фасад, атриумы, галерея)
     ...['rent-facade', 'rent-atrium', 'rent-atrium-2', ...[1, 2, 3, 4, 5, 6, 7, 8].map((i) => `rent-photo-${i}`)]
       .map((n) => [`src/img/${n}.jpg`, 'public/assets/img/rent']),
@@ -150,6 +151,8 @@ const VIDEOS = [
   ['src/video/hero-violet.mp4', 'hero-violet', 0],
   ['src/video/hero-logo.mp4', 'hero-logo', 0],
   ['src/video/orig/site.mp4', 'hero-source', 9.5],
+  // Фон — настоящий атриум ТРЦ; постеры собираются из src/img (images)
+  ...['dome-1', 'dome-2', 'sign-1', 'sign-2'].map((n) => [`src/video/hero-${n}.mp4`, 'hero-' + n, null]),
 ];
 async function video() {
   const ffmpeg = require('ffmpeg-static');

@@ -326,6 +326,11 @@ function hero_variants(): array
         'violet'  => ['Фиолетовая', 'violet'],
         'logo'    => ['Под логотип', 'logo'],
         'source'  => ['Исходник', 'source'],
+        // Та же бабочка на фоне настоящего атриума ТРЦ
+        'dome1'   => ['Купол 1', 'dome-1', 'Фон'],
+        'dome2'   => ['Купол 2', 'dome-2', 'Фон'],
+        'sign1'   => ['Буквы 1', 'sign-1', 'Фон'],
+        'sign2'   => ['Буквы 2', 'sign-2', 'Фон'],
     ];
 }
 
@@ -356,11 +361,9 @@ function hero_media(): array
     if ($slug === null) {
         return ['poster' => setting('hero_poster'), 'webm' => setting('hero_video_webm'), 'mp4' => setting('hero_video_mp4')];
     }
-    return [
-        'poster' => '/assets/img/hero-poster-' . $slug,
-        'webm'   => '/assets/video/hero-' . $slug . '.webm',
-        'mp4'    => '/assets/video/hero-' . $slug . '.mp4',
-    ];
+    // Ролика может ещё не быть — тогда показываем только постер
+    $video = static fn (string $ext): string => is_file(PUB . "/assets/video/hero-$slug.$ext") ? "/assets/video/hero-$slug.$ext" : '';
+    return ['poster' => '/assets/img/hero-poster-' . $slug, 'webm' => $video('webm'), 'mp4' => $video('mp4')];
 }
 
 /**
