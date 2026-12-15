@@ -2,11 +2,19 @@
 /**
  * Главная: 1 — слайдер с видео и поиском, 2 — 8 иконок, 3 — карусель баннеров, 4 — этажи, 5 — табы арендаторов,
  * 6 — «Для покупателей», 7 — «Детям», 8 — «Видеопоздравление», 9 — футер (в layout).
+ * @var array $hero @var string $posterSizes
  * @var array $slides @var array $carousel @var array $floors @var array $tabs
  * @var array $shoppers @var array $kids @var array $meta
  */
-$hero = hero_media();
 $poster = $hero['poster'];
+$background = hero_background();
+$heroClass = $background !== 'current' ? ' hero--atrium' : '';
+$signLayer = '';
+if (str_starts_with($background, 'sign')) {
+    $heroClass .= ' hero--sign';
+    // У обоих фрагментов панорамы один srcset и sizes, браузер загружает один файл.
+    $signLayer = picture($poster, '', $posterSizes, ['class' => 'hero__sign', 'loading' => 'eager', 'aria-hidden' => 'true']);
+}
 // Ролик «Исходника» длиннее интервала автопрокрутки — слайд с ним переключается, когда ролик доиграет
 $untilEnd = hero_variant() === 'source' ? ' data-until-end' : '';
 $kino = setting('url_kino');
@@ -30,10 +38,11 @@ $slideCount = $bannerOffset + count($slides);
 
 <!-- 1. Первый экран -->
 <section class="container hero-wrap" aria-label="Главное">
-    <div class="hero" data-slider data-autoplay="7000" aria-roledescription="carousel">
+    <div class="hero<?= $heroClass ?>" data-slider data-autoplay="7000" aria-roledescription="carousel">
         <div class="hero__track">
             <div class="hero__slide is-active" role="group"<?= $untilEnd ?> aria-roledescription="slide" aria-label="1 из <?= $slideCount ?>">
-                <?= picture($poster, '', '100vw', ['class' => 'hero__media', 'loading' => 'eager', 'fetchpriority' => 'high']) ?>
+                <?= picture($poster, '', $posterSizes, ['class' => 'hero__media', 'loading' => 'eager', 'fetchpriority' => 'high']) ?>
+                <?= $signLayer ?>
                 <?php if ($hero['webm'] !== '' || $hero['mp4'] !== ''): ?>
                 <video class="hero__media hero__video" muted loop playsinline preload="none" aria-hidden="true"
                        data-src-webm="<?= e($hero['webm']) ?>" data-src-mp4="<?= e($hero['mp4']) ?>"></video>
@@ -42,7 +51,8 @@ $slideCount = $bannerOffset + count($slides);
             <?php if ($textSlide): ?>
                 <div class="hero__slide hero__slide--text" role="group"<?= $untilEnd ?> aria-roledescription="slide" aria-label="2 из <?= $slideCount ?>" aria-hidden="true">
                     <template data-slide-images>
-                        <?= picture($poster, '', '100vw', ['class' => 'hero__media', 'loading' => 'eager']) ?>
+                        <?= picture($poster, '', $posterSizes, ['class' => 'hero__media', 'loading' => 'eager']) ?>
+                        <?= $signLayer ?>
                     </template>
                     <?php if ($hero['webm'] !== '' || $hero['mp4'] !== ''): ?>
                     <video class="hero__media hero__video" muted loop playsinline preload="none" aria-hidden="true"

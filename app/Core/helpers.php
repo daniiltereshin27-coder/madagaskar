@@ -207,18 +207,18 @@ function avif_variants(string $base): array
 }
 
 /** У preload и picture одинаковые условия выбора файла, чтобы не загружать оба формата. */
-function poster_preload(string $base): string
+function poster_preload(string $base, string $sizes = '100vw'): string
 {
     [$set, $mobile] = avif_variants($base);
     $link = '<link rel="preload" as="image" fetchpriority="high"';
     if ($set === '') {
         [$src, $webp] = image_variants($base);
-        return $link . ' href="' . e($src) . '"' . ($webp ? ' imagesrcset="' . e($webp) . '" imagesizes="100vw"' : '') . '>';
+        return $link . ' href="' . e($src) . '"' . ($webp ? ' imagesrcset="' . e($webp) . '" imagesizes="' . e($sizes) . '"' : '') . '>';
     }
     $link .= ' type="image/avif"';
     $small = $mobile ? $link . ' media="(max-width: 480px)" href="' . e($mobile) . '">' : '';
     return $small . $link . ($mobile ? ' media="(min-width: 481px)"' : '')
-        . ' imagesrcset="' . e($set) . '" imagesizes="100vw">';
+        . ' imagesrcset="' . e($set) . '" imagesizes="' . e($sizes) . '">';
 }
 
 function picture(string $base, string $alt, string $sizes = '100vw', array $attrs = [], ?array $mobile = null): string

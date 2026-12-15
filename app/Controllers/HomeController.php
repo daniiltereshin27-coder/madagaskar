@@ -11,7 +11,12 @@ final class HomeController
 {
     public function index(): string
     {
+        $hero = hero_media();
+        // На телефоне видна часть панорамы. Для preload и обоих слайдов нужен один файл.
+        $posterSizes = hero_background() === 'current' ? '100vw' : '(max-width: 1023px) min(245vw, 1220px), 100vw';
         return View::page('pages/home', [
+            'hero'     => $hero,
+            'posterSizes' => $posterSizes,
             'slides'   => Content::banners('hero'),
             'carousel' => Content::banners('carousel'),
             'floors'   => Tenant::floors(),
@@ -29,7 +34,7 @@ final class HomeController
             'schema'      => [shopping_center_schema()],
             'body_class'  => 'page-home',
             // Постер первого экрана — кандидат на LCP
-            'preload' => poster_preload(hero_media()['poster']),
+            'preload' => poster_preload($hero['poster'], $posterSizes),
         ]);
     }
 }

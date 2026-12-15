@@ -608,7 +608,49 @@ body.is-locked { overflow: hidden; }
   .hero__slide--text::after { background: linear-gradient(270deg, rgba(20, 14, 10, .66) 0%, rgba(20, 14, 10, .3) 38%, rgba(20, 14, 10, 0) 58%); }
 }
 @media (max-width: 767px) { .hero__slide--text .hero__media { object-position: 38% 40%; } }
+
+/* Панорамы атриума. У крыла и вывески разные центры на исходном кадре 1280 × 549. */
+.hero__sign { display: none; }
+@media (max-width: 1023px) {
+  .hero--atrium {
+    --frame-width: calc(100vw - 2 * var(--gutter));
+    --photo-height: min(520px, var(--frame-width) * 1.06);
+    --photo-end: var(--photo-height);
+    height: clamp(416px, var(--photo-height) + 52px, 520px);
+  }
+  .hero--atrium .hero__slide:not(.hero__slide--banner) .hero__media {
+    height: var(--photo-height); object-position: 30% top;
+  }
+  .hero--atrium .hero__slide:first-child::after,
+  .hero--atrium .hero__slide--text::before {
+    content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    background: linear-gradient(to bottom, transparent calc(var(--photo-end) - 84px), #2a2522 var(--photo-end));
+  }
+  .hero--atrium .hero__controls { bottom: 10px; }
+  .hero--atrium .hero__search { bottom: 62px; }
+
+  /* На широком экране помещаются и крылья, и вся надпись в правой части кадра. */
+  .hero--sign { --photo-height: min(520px, var(--frame-width) * .54); height: min(520px, var(--photo-height) + 52px); }
+  .hero--sign .hero__slide:not(.hero__slide--banner) .hero__media { object-position: 70% center; }
+}
+@media (max-width: 659px) {
+  /* На телефоне показываем нижний правый фрагмент того же файла под бабочкой.
+     Переход идёт по перилам между нижним крылом и верхушками букв. */
+  .hero--sign {
+    --photo-height: min(480px, var(--frame-width) * 1.06);
+    --photo-end: min(480px, var(--photo-height) * 1.066);
+    height: clamp(366px, var(--photo-height) + 52px, 520px);
+  }
+  .hero--sign .hero__slide:not(.hero__slide--banner) .hero__media { object-position: 29.5% top; }
+  .hero--sign .hero__sign {
+    display: block; position: absolute; top: calc(var(--photo-end) - var(--photo-height)); left: 0;
+    width: 100%; height: var(--photo-height); object-fit: cover; object-position: 90% center; pointer-events: none;
+    -webkit-mask-image: linear-gradient(transparent 64%, #000 70%);
+    mask-image: linear-gradient(transparent 64%, #000 70%);
+  }
+}
 .hero__content { position: absolute; z-index: 2; left: 20px; right: 20px; top: 28px; color: #fff; display: grid; justify-items: start; gap: 12px; }
+@media (max-width: 389px) { .hero--atrium .hero__content { top: 18px; gap: 8px; } }
 @media (min-width: 1024px) { .hero__content { left: auto; right: 56px; top: 48px; width: min(41%, 580px); gap: 14px; } }
 @media (min-width: 768px) and (max-width: 1023px) { .hero__content { left: auto; right: 28px; top: 32px; width: 46%; } }
 @media (min-width: 1024px) and (max-width: 1279px) { .hero .hero__title { font-size: 38px; line-height: 46px; } .hero__content { top: 36px; } }
