@@ -55,7 +55,7 @@ $phones = array_values(array_filter([setting('phone_main'), setting('phone_secon
                 <form class="search-form" action="/search/" method="get" role="search" data-search-form>
                     <label class="field field--icon is-pill search-form__field">
                         <span class="visually-hidden">Поиск по сайту</span>
-                        <input class="input input--pill" type="search" name="q" placeholder="Найти магазин, кафе или акцию" autocomplete="off" required minlength="2">
+                        <input class="input input--pill" type="search" name="q" placeholder="Поиск по ТРЦ" autocomplete="off" required minlength="2">
                         <?= icon('search') ?>
                     </label>
                     <button class="btn" type="submit">Найти</button>
@@ -65,7 +65,7 @@ $phones = array_values(array_filter([setting('phone_main'), setting('phone_secon
     </div>
 </header>
 
-<div class="mobile-menu" id="mobile-menu" hidden data-mobile-menu>
+<div class="mobile-menu" id="mobile-menu" role="dialog" aria-modal="true" aria-label="Меню" hidden data-mobile-menu>
     <div class="mobile-menu__panel">
         <div class="mobile-menu__head">
             <?= partial('partials/logo') ?>

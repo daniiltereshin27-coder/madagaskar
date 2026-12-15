@@ -17,9 +17,10 @@ final class CatalogController
         $section = Section::byCode($p['section']) ?? abort(404);
         $this->redirectLegacyQuery();
 
-        $categories = Section::categories((int) $section['id']);
+        $floor = array_key_exists((string) ($_GET['floor'] ?? ''), Section::FLOORS) ? (string) $_GET['floor'] : '';
+        $categories = Section::categories((int) $section['id'], $floor);
         $filters = [
-            'floor' => array_key_exists((string) ($_GET['floor'] ?? ''), Section::FLOORS) ? (string) $_GET['floor'] : '',
+            'floor' => $floor,
             'cat'   => in_array($_GET['cat'] ?? '', array_column($categories, 'slug'), true) ? (string) $_GET['cat'] : '',
             'sort'  => array_key_exists((string) ($_GET['sort'] ?? ''), Tenant::SORTS) ? (string) $_GET['sort'] : 'az',
         ];
@@ -47,6 +48,24 @@ final class CatalogController
             // Отфильтрованные варианты — не отдельные страницы: canonical на чистый адрес раздела
             'robots'      => $_GET ? 'noindex, follow' : '',
             'breadcrumbs' => [[$section['title'], $path]],
+        ]);
+    }
+
+    public function floor(array $p): string
+    {
+        $floor = $p['floor'];
+        $title = Section::floorLabel($floor);
+        $path = '/floors/' . $floor . '/';
+        $page = max(1, (int) ($_GET['page'] ?? 1));
+        $result = Tenant::paginate(null, ['floor' => $floor], $page);
+        if ($page > 1 && !$result['items']) {
+            abort(404);
+        }
+        return View::page('pages/floor', $result + compact('floor', 'page', 'path'), [
+            'title' => $title,
+            'path' => $path,
+            'robots' => 'noindex, follow',
+            'breadcrumbs' => [[$title, $path]],
         ]);
     }
 

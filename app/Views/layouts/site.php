@@ -6,7 +6,7 @@
  */
 $favicon = setting('favicon_path');
 // На локальной разработке счётчик не подключаем, чтобы не портить статистику рабочего сайта
-$metrikaId = App\Core\Config::isDev() ? '' : setting('metrika_id');
+$metrikaId = (PHP_SAPI === 'cli-server' || App\Core\Config::isDev()) ? '' : setting('metrika_id');
 ?>
 <!DOCTYPE html>
 <html lang="ru">
@@ -33,8 +33,7 @@ $metrikaId = App\Core\Config::isDev() ? '' : setting('metrika_id');
     <meta property="og:image" content="<?= e($meta['og_image']) ?>">
     <meta name="theme-color" content="#FAF7F3">
 
-    <link rel="preload" href="/assets/fonts/manrope-cyrillic-800.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/assets/fonts/inter-cyrillic-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/assets/fonts/inter-cyrillic-variable.woff2" as="font" type="font/woff2" crossorigin>
 <?= $meta['preload'] ?? '' ?>
     <link rel="stylesheet" href="<?= e(asset('css/app.css')) ?>">
 <?php if ($favicon !== ''): ?>

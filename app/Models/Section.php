@@ -40,18 +40,19 @@ final class Section
         return null;
     }
 
-    /** Категории раздела, у которых есть активные арендаторы (пустые в фильтре не показываем). */
-    public static function categories(int $sectionId): array
+    /** Считаем места на выбранном этаже, сохраняя тематику даже при нулевом результате. */
+    public static function categories(int $sectionId, string $floor = ''): array
     {
         return DB::all(
-            'SELECT c.id, c.title, c.slug, COUNT(t.id) AS n
+            'SELECT c.id, c.title, c.slug,
+                    SUM(CASE WHEN ? IS NULL OR t.floor = ? THEN 1 ELSE 0 END) AS n
                FROM categories c
                JOIN tenant_category tc ON tc.category_id = c.id
-               JOIN tenants t ON t.id = tc.tenant_id AND t.active = 1
+               JOIN tenants t ON t.id = tc.tenant_id AND t.section_id = c.section_id AND t.active = 1
               WHERE c.section_id = ?
               GROUP BY c.id, c.title, c.slug, c.sort
               ORDER BY c.sort, c.title',
-            [$sectionId]
+            [$floor === '' ? null : $floor, $floor, $sectionId]
         );
     }
 

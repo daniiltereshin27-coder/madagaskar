@@ -17,8 +17,8 @@ use App\Models\Event;
 
 <?php if ($lottery): ?>
 <div class="container">
-    <section class="lottery-banner reveal" aria-labelledby="lottery-title">
-        <?= picture('/uploads/demo/lottery-gift', '', '200px', ['class' => 'lottery-banner__img']) ?>
+    <section class="lottery-banner" aria-labelledby="lottery-title">
+        <?= picture('/uploads/demo/lottery-gift', '', '200px', ['class' => 'lottery-banner__img', 'width' => 424, 'height' => 298]) ?>
         <div class="lottery-banner__body">
             <h2 class="lottery-banner__title" id="lottery-title">Записаться на лотерею</h2>
             <p><?= e($lottery['title']) ?> — <?= e(Event::when($lottery)) ?>. Регистрируйте чеки и выигрывайте подарки от ТРЦ.</p>
@@ -31,7 +31,7 @@ use App\Models\Event;
 <?php if ($upcoming): ?>
 <section class="container list-section" aria-label="Предстоящие мероприятия">
     <div class="grid grid-3" data-reveal-group>
-        <?php foreach ($upcoming as $ev): ?><?= partial('partials/cards/event', ['ev' => $ev]) ?><?php endforeach; ?>
+        <?php foreach ($upcoming as $i => $ev): ?><?= partial('partials/cards/event', ['ev' => $ev, 'reveal' => $i >= 3]) ?><?php endforeach; ?>
     </div>
 </section>
 <?php elseif ($page === 1): ?>

@@ -23,63 +23,69 @@ $hasFilters = $filters['floor'] !== '' || $filters['cat'] !== '' || $filters['so
 </div>
 
 <div class="container">
-    <form class="filter<?= $hasFilters ? ' is-open' : '' ?>" id="catalog-filter" action="<?= e($path) ?>" method="get" data-filter>
-        <fieldset class="filter__group filter__group--floor">
-            <legend class="filter__label">Этаж</legend>
-            <div class="filter__chips">
-                <label class="chip-radio">
-                    <input type="radio" name="floor" value=""<?= $filters['floor'] === '' ? ' checked' : '' ?>><span class="chip chip--square">Все</span>
+    <div class="filter-panel<?= $hasFilters ? ' is-open' : '' ?>">
+        <div class="filter-clip">
+            <form class="filter" id="catalog-filter" action="<?= e($path) ?>" method="get" data-filter>
+                <fieldset class="filter__group filter__group--floor">
+                    <legend class="filter__label">Этаж</legend>
+                    <div class="filter__chips">
+                        <label class="chip-radio">
+                            <input type="radio" name="floor" value=""<?= $filters['floor'] === '' ? ' checked' : '' ?>><span class="chip chip--square">Все</span>
+                        </label>
+                        <?php foreach (Section::FLOORS as $value => $label): ?>
+                            <label class="chip-radio">
+                                <input type="radio" name="floor" value="<?= e($value) ?>"<?= $filters['floor'] === (string) $value ? ' checked' : '' ?>>
+                                <span class="chip chip--square"><?= e($value === 'park' ? $label : (string) $value) ?></span>
+                            </label>
+                        <?php endforeach; ?>
+                    </div>
+                </fieldset>
+                <label class="filter__group">
+                    <span class="filter__label">Тематика</span>
+                    <select class="select" name="cat">
+                        <option value="">Все тематики</option>
+                        <?php foreach ($categories as $c): ?>
+                            <option value="<?= e($c['slug']) ?>"<?= $filters['cat'] === $c['slug'] ? ' selected' : '' ?>><?= e($c['title']) ?> (<?= (int) $c['n'] ?>)</option>
+                        <?php endforeach; ?>
+                    </select>
                 </label>
-                <?php foreach (Section::FLOORS as $value => $label): ?>
-                    <label class="chip-radio">
-                        <input type="radio" name="floor" value="<?= e($value) ?>"<?= $filters['floor'] === (string) $value ? ' checked' : '' ?>>
-                        <span class="chip chip--square"><?= e($value === 'park' ? $label : (string) $value) ?></span>
-                    </label>
+                <label class="filter__group">
+                    <span class="filter__label">Сортировка</span>
+                    <select class="select" name="sort">
+                        <?php foreach (Tenant::SORTS as $value => $label): ?>
+                            <option value="<?= e($value) ?>"<?= $filters['sort'] === $value ? ' selected' : '' ?>><?= e($label) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </label>
+                <div class="filter__actions">
+                    <button class="btn" type="submit">Применить</button>
+                    <?php if ($hasFilters): ?>
+                        <a class="filter__reset" href="<?= e($path) ?>">Сбросить</a>
+                    <?php endif; ?>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div data-results="catalog" aria-live="polite">
+        <p class="catalog-count muted" role="status">
+            <?= $total ?> <?= plural($total, 'место', 'места', 'мест') ?><?= $hasFilters ? ' по выбранным условиям' : '' ?>
+        </p>
+
+        <?php if ($items): ?>
+            <div class="grid catalog-grid" data-reveal-group>
+                <?php foreach ($items as $t): ?>
+                    <?= partial('partials/cards/tenant', ['t' => $t, 'full' => true]) ?>
                 <?php endforeach; ?>
             </div>
-        </fieldset>
-        <label class="filter__group">
-            <span class="filter__label">Тематика</span>
-            <select class="select" name="cat">
-                <option value="">Все тематики</option>
-                <?php foreach ($categories as $c): ?>
-                    <option value="<?= e($c['slug']) ?>"<?= $filters['cat'] === $c['slug'] ? ' selected' : '' ?>><?= e($c['title']) ?> (<?= (int) $c['n'] ?>)</option>
-                <?php endforeach; ?>
-            </select>
-        </label>
-        <label class="filter__group">
-            <span class="filter__label">Сортировка</span>
-            <select class="select" name="sort">
-                <?php foreach (Tenant::SORTS as $value => $label): ?>
-                    <option value="<?= e($value) ?>"<?= $filters['sort'] === $value ? ' selected' : '' ?>><?= e($label) ?></option>
-                <?php endforeach; ?>
-            </select>
-        </label>
-        <div class="filter__actions">
-            <button class="btn" type="submit">Применить</button>
-            <?php if ($hasFilters): ?>
-                <a class="filter__reset" href="<?= e($path) ?>">Сбросить</a>
-            <?php endif; ?>
-        </div>
-    </form>
-
-    <p class="catalog-count muted" role="status">
-        <?= $total ?> <?= plural($total, 'место', 'места', 'мест') ?><?= $hasFilters ? ' по выбранным условиям' : '' ?>
-    </p>
-
-    <?php if ($items): ?>
-        <div class="grid catalog-grid" data-reveal-group>
-            <?php foreach ($items as $t): ?>
-                <?= partial('partials/cards/tenant', ['t' => $t, 'full' => true]) ?>
-            <?php endforeach; ?>
-        </div>
-        <?= partial('partials/pagination', ['total' => $total, 'perPage' => Tenant::PER_PAGE, 'page' => $page, 'path' => $path]) ?>
-    <?php else: ?>
-        <div class="empty block">
-            <span class="icon-circle icon-circle--lg tone-peach"><?= icon('scan-search') ?></span>
-            <p class="h3">Ничего не нашлось</p>
-            <p class="muted">Попробуйте выбрать другой этаж или тематику.</p>
-            <a class="btn btn--secondary" href="<?= e($path) ?>">Показать все</a>
-        </div>
-    <?php endif; ?>
+            <?= partial('partials/pagination', ['total' => $total, 'perPage' => Tenant::PER_PAGE, 'page' => $page, 'path' => $path]) ?>
+        <?php else: ?>
+            <div class="empty block">
+                <span class="icon-circle icon-circle--lg tone-peach"><?= icon('scan-search') ?></span>
+                <p class="h3">Ничего не нашлось</p>
+                <p class="muted">Попробуйте выбрать другой этаж или тематику.</p>
+                <a class="btn btn--secondary" href="<?= e($path) ?>">Показать все</a>
+            </div>
+        <?php endif; ?>
+    </div>
 </div>

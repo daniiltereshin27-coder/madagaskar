@@ -21,7 +21,13 @@ $gallery = array_values(array_unique(array_filter(array_merge([$t['photo']], arr
     <div class="chips-row">
         <span class="chip is-active chip--static"><?= e($floor) ?><?= $t['place'] !== '' ? ' · место ' . e($t['place']) : '' ?></span>
         <?php if ($t['floor'] !== 'park'): ?>
-            <button type="button" class="chip" data-scheme-open data-scheme-preload data-floor="<?= e($t['floor']) ?>" data-firm="<?= e($t['scheme_id'] ?? '') ?>" data-tenant="<?= e($t['title'] . ' — ' . App\Models\Tenant::location($t)) ?>"><?= icon('map-pin') ?>Посмотреть на карте ТРЦ</button>
+            <button type="button" class="chip" data-scheme-open data-floor="<?= e($t['floor']) ?>" data-firm="<?= e($t['scheme_id'] ?? '') ?>" data-tenant="<?= e($t['title'] . ' — ' . App\Models\Tenant::location($t)) ?>">
+                <?php if (!empty($t['scheme_id'])): ?>
+                    <?= icon('map-pin') ?>Посмотреть на карте ТРЦ
+                <?php else: ?>
+                    <?= icon('map') ?>Посмотреть план этажа
+                <?php endif; ?>
+            </button>
         <?php endif; ?>
         <?php if ($promos): ?>
             <a class="chip" href="#promos"><?= icon('percent') ?>Акции</a>
@@ -33,11 +39,11 @@ $gallery = array_values(array_unique(array_filter(array_merge([$t['photo']], arr
     <div class="tenant-gallery<?= count($gallery) > 1 ? ' tenant-gallery--multi' : '' ?>">
         <?php if ($gallery): ?>
             <?php foreach ($gallery as $i => $img): ?>
-                <div class="tenant-gallery__item"><?= picture($img, $t['title'] . ($i ? ' — фото ' . ($i + 1) : ''), '(min-width: 1024px) 860px, 100vw', $i === 0 ? ['loading' => 'eager', 'fetchpriority' => 'high'] : []) ?></div>
+                <div class="tenant-gallery__item"><?= picture($img, $t['title'] . ($i ? ' — фото ' . ($i + 1) : ''), '(min-width: 1024px) 860px, (min-width: 768px) calc(100vw - 48px), calc(100vw - 32px)', $i === 0 ? ['loading' => 'eager', 'fetchpriority' => 'high'] : []) ?></div>
             <?php endforeach; ?>
         <?php else: ?>
             <?php /* фото ещё не загружено — показываем интерьер ТРЦ, чтобы не дублировать название из блока контактов */ ?>
-            <div class="tenant-gallery__item tenant-gallery__empty"><?= picture(setting('hero_poster'), 'ТРЦ «Мадагаскар»', '(min-width: 1024px) 860px, 100vw', ['loading' => 'eager']) ?></div>
+            <div class="tenant-gallery__item tenant-gallery__empty"><?= picture(setting('hero_poster'), 'ТРЦ «Мадагаскар»', '(min-width: 1024px) 860px, (min-width: 768px) calc(100vw - 48px), calc(100vw - 32px)', ['loading' => 'eager']) ?></div>
         <?php endif; ?>
     </div>
 

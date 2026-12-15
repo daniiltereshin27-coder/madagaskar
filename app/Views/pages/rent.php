@@ -21,11 +21,12 @@ $d = $rent + ['stats' => [], 'advantages' => [], 'gallery' => [], 'profiles' => 
 
 <?php if (!empty($d['about_text'])): ?>
 <section class="container section rent-about" aria-labelledby="about-title">
-    <div class="rent-about__text reveal">
-        <p class="rent-about__kicker"><?= icon('butterfly') ?>О ТРЦ</p>
-        <h2 id="about-title"><?= typo($d['about_title'] ?? 'ТРЦ «Мадагаскар»') ?></h2>
-        <div class="rent-about__body"><?= typo_html($d['about_text']) ?></div>
-        <?php if (!empty($d['about_signature'])): ?><p class="rent-about__sign"><?= typo($d['about_signature']) ?></p><?php endif; ?>
+    <div class="rent-about__text">
+        <?= partial('partials/section-head', ['reveal' => true, 'title' => $d['about_title'] ?? 'ТРЦ «Мадагаскар»', 'id' => 'about-title', 'typography' => true]) ?>
+        <div class="reveal">
+            <div class="rent-about__body"><?= typo_html($d['about_text']) ?></div>
+            <?php if (!empty($d['about_signature'])): ?><p class="rent-about__sign"><?= typo($d['about_signature']) ?></p><?php endif; ?>
+        </div>
     </div>
     <?php if ($d['about_images']): ?>
         <div class="rent-about__media<?= count($d['about_images']) > 1 ? ' rent-about__media--pair' : '' ?> reveal">
@@ -39,7 +40,7 @@ $d = $rent + ['stats' => [], 'advantages' => [], 'gallery' => [], 'profiles' => 
 
 <?php if ($d['stats']): ?>
 <section class="container section section--sm" aria-labelledby="stats-title">
-    <?= partial('partials/section-head', ['title' => '«Мадагаскар» в цифрах', 'id' => 'stats-title']) ?>
+    <?= partial('partials/section-head', ['reveal' => true, 'title' => '«Мадагаскар» в цифрах', 'id' => 'stats-title']) ?>
     <ul class="stats" data-reveal-group>
         <?php foreach ($d['stats'] as $i => $s): ?>
             <li class="stat tone-<?= $tones[$i % 6] ?> reveal">
@@ -53,7 +54,7 @@ $d = $rent + ['stats' => [], 'advantages' => [], 'gallery' => [], 'profiles' => 
 
 <?php if ($d['advantages']): ?>
 <section class="container section section--sm" aria-labelledby="adv-title">
-    <?= partial('partials/section-head', ['title' => 'Почему выбирают нас', 'id' => 'adv-title']) ?>
+    <?= partial('partials/section-head', ['reveal' => true, 'title' => 'Почему выбирают нас', 'id' => 'adv-title']) ?>
     <ul class="advantages" data-reveal-group>
         <?php foreach ($d['advantages'] as $i => $a): ?>
             <li class="advantage reveal">
@@ -70,7 +71,7 @@ $d = $rent + ['stats' => [], 'advantages' => [], 'gallery' => [], 'profiles' => 
 
 <?php if ($tenants): ?>
 <section class="container section section--sm" aria-labelledby="our-title">
-    <?= partial('partials/section-head', ['title' => 'Наши арендаторы', 'id' => 'our-title', 'link' => ['Все магазины', '/shops/']]) ?>
+    <?= partial('partials/section-head', ['reveal' => true, 'title' => 'Наши арендаторы', 'id' => 'our-title', 'link' => ['Все магазины', '/shops/']]) ?>
     <ul class="logos" data-reveal-group>
         <?php foreach ($tenants as $t): ?>
             <li class="reveal">
@@ -89,7 +90,7 @@ $d = $rent + ['stats' => [], 'advantages' => [], 'gallery' => [], 'profiles' => 
 
 <?php if ($d['gallery']): ?>
 <section class="container section section--sm" aria-labelledby="photos-title">
-    <?= partial('partials/section-head', ['title' => 'Фото ТРЦ', 'id' => 'photos-title']) ?>
+    <?= partial('partials/section-head', ['reveal' => true, 'title' => 'Фото ТРЦ', 'id' => 'photos-title']) ?>
     <ul class="gallery gallery--wide" data-reveal-group>
         <?php foreach ($d['gallery'] as $i => $img): ?>
             <li class="gallery__item reveal"><?= picture($img, 'ТРЦ «Мадагаскар» — фото ' . ($i + 1), '(min-width: 1024px) 320px, 50vw') ?></li>

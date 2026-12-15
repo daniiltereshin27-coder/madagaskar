@@ -34,13 +34,15 @@ $slideCount = $bannerOffset + count($slides);
         <div class="hero__track">
             <div class="hero__slide is-active" role="group"<?= $untilEnd ?> aria-roledescription="slide" aria-label="1 из <?= $slideCount ?>">
                 <?= picture($poster, '', '100vw', ['class' => 'hero__media', 'loading' => 'eager', 'fetchpriority' => 'high']) ?>
-                <video class="hero__media hero__video" autoplay muted loop playsinline preload="none" aria-hidden="true" poster="<?= e($poster) ?>-1920.webp"
+                <video class="hero__media hero__video" muted loop playsinline preload="none" aria-hidden="true"
                        data-src-webm="<?= e($hero['webm']) ?>" data-src-mp4="<?= e($hero['mp4']) ?>"></video>
             </div>
             <?php if ($textSlide): ?>
                 <div class="hero__slide hero__slide--text" role="group"<?= $untilEnd ?> aria-roledescription="slide" aria-label="2 из <?= $slideCount ?>" aria-hidden="true">
-                    <?= picture($poster, '', '100vw', ['class' => 'hero__media']) ?>
-                    <video class="hero__media hero__video" muted loop playsinline preload="none" aria-hidden="true" poster="<?= e($poster) ?>-1920.webp"
+                    <template data-slide-images>
+                        <?= picture($poster, '', '100vw', ['class' => 'hero__media', 'loading' => 'eager']) ?>
+                    </template>
+                    <video class="hero__media hero__video" muted loop playsinline preload="none" aria-hidden="true"
                            data-src-webm="<?= e($hero['webm']) ?>" data-src-mp4="<?= e($hero['mp4']) ?>"></video>
                     <div class="hero__content">
                         <?php if (setting('hero_title') !== ''): ?>
@@ -55,24 +57,30 @@ $slideCount = $bannerOffset + count($slides);
                     </div>
                 </div>
             <?php endif; ?>
-            <?php foreach ($slides as $i => $b): ?>
+            <?php foreach ($slides as $i => $b):
+                $mobile = $b['image_mobile'] !== '' ? image_variants($b['image_mobile']) : null;
+            ?>
                 <div class="hero__slide hero__slide--banner" role="group" aria-roledescription="slide" aria-label="<?= $i + $bannerOffset + 1 ?> из <?= $slideCount ?>" aria-hidden="true">
                     <a href="<?= e($b['link'] ?: '#') ?>" tabindex="-1">
-                        <?php if ($b['image_mobile'] !== ''): ?>
-                            <?= picture($b['image_mobile'], $b['title'], '100vw', ['class' => 'hero__media hero__media--mobile']) ?>
-                        <?php endif; ?>
-                        <?= picture($b['image'], $b['title'], '100vw', ['class' => 'hero__media' . ($b['image_mobile'] !== '' ? ' hero__media--desktop' : '')]) ?>
+                        <template data-slide-images>
+                            <?php foreach (['hero__backdrop', 'hero__media'] as $layer): ?>
+                                <?= picture($b['image'], $layer === 'hero__media' ? $b['title'] : '', '100vw',
+                                    ['class' => $layer, 'loading' => 'eager', 'fetchpriority' => 'low'], $mobile) ?>
+                            <?php endforeach; ?>
+                        </template>
                     </a>
                 </div>
             <?php endforeach; ?>
         </div>
+
+        <button type="button" class="hero__play icon-btn" data-video-play hidden aria-label="Воспроизвести видео"><?= icon('play') ?></button>
 
         <?php // В варианте «Исходник» строка поиска не перекрывает ролик (поиск остаётся в шапке) ?>
         <?php if (hero_variant() !== 'source'): ?>
             <form class="hero__search" action="/search/" method="get" role="search">
                 <label class="visually-hidden" for="hero-q">Поиск</label>
                 <?= icon('search', 'hero__search-icon') ?>
-                <input id="hero-q" class="hero__search-input" type="search" name="q" placeholder="Найти магазин, кафе или акцию" required minlength="2" autocomplete="off">
+                <input id="hero-q" class="hero__search-input" type="search" name="q" placeholder="Поиск по ТРЦ" required minlength="2" autocomplete="off">
                 <button class="hero__search-btn" type="submit" aria-label="Найти"><?= icon('search') ?></button>
             </form>
             <?php endif; ?>
@@ -90,6 +98,9 @@ $slideCount = $bannerOffset + count($slides);
             <button type="button" class="hero__arrow hero__arrow--next icon-btn" data-slider-next aria-label="Следующий слайд"><?= icon('chevron-right') ?></button>
         <?php endif; ?>
     </div>
+    <?php if (App\Core\Config::get('hero_switch', true)): ?>
+        <?= partial('partials/hero-switch') ?>
+    <?php endif; ?>
 </section>
 
 <!-- 2. Иконки-ссылки -->
@@ -115,7 +126,7 @@ $slideCount = $bannerOffset + count($slides);
             <?php foreach ($carousel as $b): ?>
                 <li class="carousel__item">
                     <a class="banner-card" href="<?= e($b['link'] ?: '#') ?>">
-                        <?= picture($b['image'], $b['title'], '(min-width: 1024px) 420px, (min-width: 768px) 50vw, 88vw') ?>
+                        <?= picture($b['image'], $b['title'], '(min-width: 1024px) 420px, (min-width: 768px) calc(50vw - 36px), 86vw', ['fetchpriority' => 'low']) ?>
                     </a>
                 </li>
             <?php endforeach; ?>
@@ -135,10 +146,12 @@ $slideCount = $bannerOffset + count($slides);
     <ul class="floors" data-reveal-group>
         <?php foreach ($floors as $n => $f): ?>
             <li class="reveal">
-                <a class="floor-card tone-<?= $floorTones[$n] ?>" href="/shops/?floor=<?= $n ?>">
+                <a class="floor-card tone-<?= $floorTones[$n] ?>" href="/floors/<?= $n ?>/">
                     <span class="floor-card__head"><span class="floor-card__num"><?= $n ?></span> этаж <?= icon('arrow-right', 'floor-card__arrow') ?></span>
                     <span class="floor-card__text">
-                        <?= $f['count'] ?> <?= plural($f['count'], 'арендатор', 'арендатора', 'арендаторов') ?><?= $f['names'] ? ': ' . e(implode(', ', $f['names'])) . ($f['count'] > count($f['names']) ? '…' : '') : '' ?>
+                        <span class="floor-card__count"><?= $f['count'] ?> <?= plural($f['count'], 'арендатор', 'арендатора', 'арендаторов') ?><?= $f['names'] ? ':' : '' ?></span>
+                        <span class="show-sm"><?= e(implode(', ', array_slice($f['names'], 0, 2))) ?><?= $f['count'] > 2 ? '…' : '' ?></span>
+                        <span class="hide-sm"><?= e(implode(', ', $f['names'])) ?><?= $f['count'] > count($f['names']) ? '…' : '' ?></span>
                     </span>
                     <svg class="floor-card__wave" viewBox="0 0 400 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50 C120 80 220 10 400 20 L400 80 L0 80Z"/></svg>
                 </a>
@@ -225,7 +238,3 @@ $slideCount = $bannerOffset + count($slides);
         </div>
     </div>
 </section>
-
-<?php if (App\Core\Config::get('hero_preview', true)): ?>
-<?= partial('partials/hero-switch') ?>
-<?php endif; ?>

@@ -1,7 +1,7 @@
 <?php
 /**
  * Логотип ТРЦ: фирменная бабочка + «мадагаскар» + «центр внимания города» (на телефоне слоган скрыт).
- * Векторы — в спрайте иконок (symbol butterfly, brand-word, brand-tagline), исходник —
+ * Бабочка подключена отдельным SVG для WebKit, текст — из спрайта. Исходник —
  * public/assets/brand/logo.svg. Загруженный в админке файл («Настройки» → «Логотип») заменяет его.
  *
  * @var string|null $variant  'light' — белая надпись для тёмного футера
@@ -19,7 +19,7 @@ $sprite = e(asset('icons/sprite.svg'));
     <img src="<?= e($custom) ?>" alt="ТРЦ «Мадагаскар»" width="200" height="40">
 <?php else: ?>
     <svg class="logo__img" viewBox="0 0 1640 284" aria-hidden="true">
-        <use class="logo__mark" href="<?= $sprite ?>#butterfly" width="454" height="284"></use>
+        <image class="logo__mark" href="<?= e(asset('brand/butterfly.svg')) ?>" width="454" height="284"></image>
         <use href="<?= $sprite ?>#brand-word"></use>
         <use class="logo__tagline" href="<?= $sprite ?>#brand-tagline"></use>
     </svg>

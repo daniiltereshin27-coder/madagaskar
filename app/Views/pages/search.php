@@ -20,7 +20,7 @@ $count = count($results['tenants']) + count($results['promotions']) + count($res
     <form class="search-big" action="/search/" method="get" role="search">
         <label class="visually-hidden" for="search-q">Что ищем</label>
         <?= icon('search', 'search-big__icon') ?>
-        <input id="search-q" class="search-big__input" type="search" name="q" value="<?= e($q) ?>" placeholder="Магазин, кафе, акция или событие" required minlength="2" autocomplete="off"<?= $q === '' ? ' autofocus' : '' ?>>
+        <input id="search-q" class="search-big__input" type="search" name="q" value="<?= e($q) ?>" placeholder="Поиск по ТРЦ" required minlength="2" autocomplete="off"<?= $q === '' ? ' autofocus' : '' ?>>
         <button class="hero__search-btn" type="submit" aria-label="Найти"><?= icon('search') ?></button>
     </form>
     <?php if ($q !== ''): ?>

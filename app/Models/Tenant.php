@@ -29,15 +29,20 @@ final class Tenant
      * @param array{floor?:string,cat?:string,sort?:string} $f
      * @return array{items: array, total: int}
      */
-    public static function paginate(int $sectionId, array $f, int $page, int $perPage = self::PER_PAGE): array
+    public static function paginate(?int $sectionId, array $f, int $page, int $perPage = self::PER_PAGE): array
     {
-        $where = ['t.section_id = ?', 't.active = 1'];
-        $params = [$sectionId];
+        // С карточки этажа показываем все разделы, как при подсчёте в floors().
+        $where = ['t.active = 1'];
+        $params = [];
+        if ($sectionId !== null) {
+            $where[] = 't.section_id = ?';
+            $params[] = $sectionId;
+        }
         if (!empty($f['floor'])) {
             $where[] = 't.floor = ?';
             $params[] = $f['floor'];
         }
-        if (!empty($f['cat'])) {
+        if ($sectionId !== null && !empty($f['cat'])) {
             $where[] = 't.id IN (SELECT tc.tenant_id FROM tenant_category tc JOIN categories c ON c.id = tc.category_id WHERE c.section_id = ? AND c.slug = ?)';
             $params[] = $sectionId;
             $params[] = $f['cat'];

@@ -48,7 +48,12 @@ $kitTitle = ($d['mediakit_title'] ?? '') ?: 'Медиакит ТРЦ';
         <?php foreach ($formats as $f): ?>
             <li class="adv-format reveal">
                 <div class="adv-format__photo">
-                    <?php if ($f['image'] !== ''): ?><?= picture($f['image'], $f['title'], '(min-width: 1024px) 420px, (min-width: 640px) 50vw, 100vw') ?><?php endif; ?>
+                    <?php if ($f['image'] !== ''):
+                        $photo = picture($f['image'], $f['title'], '(min-width: 1024px) 400px, (min-width: 640px) calc(50vw - 48px), calc(100vw - 48px)', ['fetchpriority' => 'low']);
+                    ?>
+                        <template data-nearby-image><?= $photo ?></template>
+                        <noscript><?= $photo ?></noscript>
+                    <?php endif; ?>
                 </div>
                 <div class="adv-format__body">
                     <h3 class="adv-format__title"><?= typo($f['title']) ?></h3>

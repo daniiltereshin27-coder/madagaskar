@@ -17,7 +17,7 @@ $links = [['Магазины', '/shops/', 'shopping-bag', 'peach'], ['Еда', '
     <form class="search-big not-found__search" action="/search/" method="get" role="search">
         <label class="visually-hidden" for="nf-q">Поиск</label>
         <?= icon('search', 'search-big__icon') ?>
-        <input id="nf-q" class="search-big__input" type="search" name="q" placeholder="Найти магазин, кафе или акцию" required minlength="2">
+        <input id="nf-q" class="search-big__input" type="search" name="q" placeholder="Поиск по ТРЦ" required minlength="2">
         <button class="hero__search-btn" type="submit" aria-label="Найти"><?= icon('search') ?></button>
     </form>
     <div class="not-found__buttons">
