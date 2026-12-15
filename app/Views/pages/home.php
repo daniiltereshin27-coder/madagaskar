@@ -79,8 +79,8 @@ $slideCount = $bannerOffset + count($slides);
 
         <button type="button" class="hero__play icon-btn" data-video-play hidden aria-label="Воспроизвести видео"><?= icon('play') ?></button>
 
-        <?php // В варианте «Исходник» строка поиска не перекрывает ролик (поиск остаётся в шапке) ?>
-        <?php if (hero_variant() !== 'source'): ?>
+        <?php // «Исходник» и фоны с буквами строка поиска не перекрывает (поиск остаётся в шапке) ?>
+        <?php if (hero_has_search()): ?>
             <form class="hero__search" action="/search/" method="get" role="search">
                 <label class="visually-hidden" for="hero-q">Поиск</label>
                 <?= icon('search', 'hero__search-icon') ?>

@@ -315,9 +315,9 @@ function site_socials(): array
 }
 
 /**
- * Варианты первого экрана главной (переключатель partials/hero-switch.php).
- * Вариант берётся из ?hero=… (и запоминается в cookie) или из cookie; «current» — ролик и постер из настроек.
- * Переключатель на ПК работает независимо от режима предпросмотра по ссылке.
+ * Варианты первого экрана главной (переключатель partials/hero-switch.php): бабочка и фон выбираются отдельно
+ * и сочетаются. Выбор берётся из ?hero=… и ?bg=… (запоминается в cookie) или из cookie.
+ * Значение — [подпись, часть имени файла]; null — прежний вариант без приставки.
  */
 function hero_variants(): array
 {
@@ -325,40 +325,62 @@ function hero_variants(): array
         'current' => ['Сейчас', null],
         'violet'  => ['Фиолетовая', 'violet'],
         'logo'    => ['Под логотип', 'logo'],
-        'source'  => ['Исходник', 'source'],
-        // Та же бабочка на фоне настоящего атриума ТРЦ
-        'dome1'   => ['Купол 1', 'dome-1', 'Фон'],
-        'dome2'   => ['Купол 2', 'dome-2', 'Фон'],
-        'sign1'   => ['Буквы 1', 'sign-1', 'Фон'],
-        'sign2'   => ['Буквы 2', 'sign-2', 'Фон'],
+        'source'  => ['Исходник', 'source'],  // отдельный ролик, с фонами не сочетается
     ];
+}
+
+/** Фоны: прежний и настоящий атриум ТРЦ (купол; объёмные буквы «Мадагаскар»). */
+function hero_backgrounds(): array
+{
+    return [
+        'current' => ['Прежний', null],
+        'dome1'   => ['Купол 1', 'dome-1'],
+        'dome2'   => ['Купол 2', 'dome-2'],
+        'sign1'   => ['Буквы 1', 'sign-1'],
+        'sign2'   => ['Буквы 2', 'sign-2'],
+    ];
+}
+
+/** Выбор посетителя: параметр адреса → cookie → «current». */
+function hero_choice(string $name, array $options): string
+{
+    static $chosen = [];
+    if (isset($chosen[$name])) {
+        return $chosen[$name];
+    }
+    if (!App\Core\Config::get('hero_switch', true)) {
+        return $chosen[$name] = 'current';
+    }
+    $asked = $_GET[$name] ?? $_COOKIE[$name] ?? 'current';
+    $value = is_string($asked) && isset($options[$asked]) ? $asked : 'current';
+    if (isset($_GET[$name]) && !headers_sent()) {
+        setcookie($name, $value, ['expires' => time() + 86400 * 30, 'path' => '/', 'samesite' => 'Lax']);
+    }
+    return $chosen[$name] = $value;
 }
 
 function hero_variant(): string
 {
-    static $variant = null;
-    if ($variant !== null) {
-        return $variant;
-    }
-    $variant = 'current';
-    if (!App\Core\Config::get('hero_switch', true)) {
-        return $variant;
-    }
-    $asked = $_GET['hero'] ?? $_COOKIE['hero'] ?? 'current';
-    if (is_string($asked) && isset(hero_variants()[$asked])) {
-        $variant = $asked;
-    }
-    if (isset($_GET['hero']) && !headers_sent()) {
-        setcookie('hero', $variant, ['expires' => time() + 86400 * 30, 'path' => '/', 'samesite' => 'Lax']);
-    }
-    return $variant;
+    return hero_choice('hero', hero_variants());
 }
 
-/** Постер и ролики первого экрана с учётом выбранного варианта. */
+function hero_background(): string
+{
+    $bg = hero_choice('bg', hero_backgrounds());
+    return hero_variant() === 'source' ? 'current' : $bg;
+}
+
+/** Поиск на первом экране не показываем, где он закрывает ролик («Исходник») или буквы «Мадагаскар» на фоне. */
+function hero_has_search(): bool
+{
+    return hero_variant() !== 'source' && !str_starts_with(hero_background(), 'sign');
+}
+
+/** Постер и ролик: hero-poster-{фон}-{бабочка}, hero-{фон}-{бабочка}. */
 function hero_media(): array
 {
-    $slug = hero_variants()[hero_variant()][1];
-    if ($slug === null) {
+    $slug = implode('-', array_filter([hero_backgrounds()[hero_background()][1], hero_variants()[hero_variant()][1]]));
+    if ($slug === '') {
         return ['poster' => setting('hero_poster'), 'webm' => setting('hero_video_webm'), 'mp4' => setting('hero_video_mp4')];
     }
     // Ролика может ещё не быть — тогда показываем только постер

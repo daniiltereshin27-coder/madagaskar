@@ -115,7 +115,7 @@ async function images() {
     // [исходник, папка назначения]
     ...['hero-poster', 'kids-playground', 'kids-trampoline', 'kids-stores', 'kids-mother-room', 'video-greeting']
       .map((n) => [`src/img/${n}.png`, 'public/assets/img']),
-    ...['dome-1', 'dome-2', 'sign-1', 'sign-2'].map((n) => [`src/img/hero-poster-${n}.png`, 'public/assets/img']),
+    ...HERO_REAL.map((n) => [`src/img/hero-poster-${n}.png`, 'public/assets/img']),
     // «Арендаторам»: фото ТРЦ с текущего сайта (фасад, атриумы, галерея)
     ...['rent-facade', 'rent-atrium', 'rent-atrium-2', ...[1, 2, 3, 4, 5, 6, 7, 8].map((i) => `rent-photo-${i}`)]
       .map((n) => [`src/img/${n}.jpg`, 'public/assets/img/rent']),
@@ -146,13 +146,15 @@ async function images() {
 
 // ---------- Видео первого экрана: H.264 (MP4) + VP9 (WebM), без звука, ≤ 4 МБ ----------
 // hero-butterfly — основной ролик; остальные — варианты для временного сравнения (?hero=…), постер — кадр ролика
+// Первый экран: фон — настоящий атриум ТРЦ, к каждому три бабочки (обычная, фиолетовая, под логотип)
+const HERO_REAL = ['dome-1', 'dome-2', 'sign-1', 'sign-2'].flatMap((bg) => [bg, bg + '-violet', bg + '-logo']);
 const VIDEOS = [
   ['src/video/hero-butterfly.mp4', 'hero-butterfly', null],
   ['src/video/hero-violet.mp4', 'hero-violet', 0],
   ['src/video/hero-logo.mp4', 'hero-logo', 0],
   ['src/video/orig/site.mp4', 'hero-source', 9.5],
-  // Фон — настоящий атриум ТРЦ; постеры собираются из src/img (images)
-  ...['dome-1', 'dome-2', 'sign-1', 'sign-2'].map((n) => [`src/video/hero-${n}.mp4`, 'hero-' + n, null]),
+  // постеры собираются из src/img (images)
+  ...HERO_REAL.map((n) => [`src/video/hero-${n}.mp4`, 'hero-' + n, null]),
 ];
 async function video() {
   const ffmpeg = require('ffmpeg-static');
